@@ -36,7 +36,7 @@ services:
       - key: CLIENT_IP_HEADER
         value: CF-Connecting-IP
       - key: CORS_ORIGINS
-        value: '["https://leasebuddy.onrender.com", "https://ianhusin.com", "https://www.ianhusin.com"]'
+        value: '["https://leasebuddy-ukfp.onrender.com", "https://ianhusin.com", "https://www.ianhusin.com"]'
 
   - type: web
     runtime: static
