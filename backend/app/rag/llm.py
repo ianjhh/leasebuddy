@@ -28,6 +28,10 @@ MAX_ATTEMPTS = 3
 EMBEDDING_BATCH_SIZE = 32
 
 
+class ModelBusyError(Exception):
+    """The model API's own usage limit is reached, and retrying didn't help."""
+
+
 @dataclass
 class Completion:
     text: str
@@ -79,6 +83,8 @@ class HostedModels:
                     "Model API returned %s for %s: %s",
                     response.status_code, path, response.text[:500],
                 )
+                if response.status_code == 429:
+                    raise ModelBusyError
                 response.raise_for_status()
             await asyncio.sleep(2 ** (attempt - 1))
         raise AssertionError("unreachable")

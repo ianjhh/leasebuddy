@@ -11,6 +11,7 @@ from app.config import settings
 from app.db.session import AsyncSessionLocal
 from app.models.lease import LeaseDocument
 from app.rag.agent import cited_chunks, run_retrieval, stream_answer
+from app.rag.llm import ModelBusyError
 from app.services.demo import is_expired
 from app.services.rate_limit import demo_quota_error
 
@@ -99,6 +100,12 @@ async def websocket_chat(websocket: WebSocket, lease_id: UUID) -> None:
                 await answer_question(websocket, lease_id, question)
             except WebSocketDisconnect:
                 raise
+            except ModelBusyError:
+                await websocket.send_json({
+                    "type": "error",
+                    "message": "The AI model is handling too many questions right now. "
+                               "Please try again in a minute.",
+                })
             except Exception:
                 logger.exception("Failed to answer a question on lease %s", lease_id)
                 await websocket.send_json({

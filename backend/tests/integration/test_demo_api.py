@@ -16,6 +16,7 @@ from starlette.websockets import WebSocketDisconnect
 from app.config import settings
 from app.main import app
 from app.rag import agent, indexer, retriever
+from app.rag.llm import ModelBusyError
 from app.services import demo, rate_limit
 from app.services.rate_limit import RateLimiter
 
@@ -203,6 +204,20 @@ def test_visitor_and_daily_limits(client, models, monkeypatch):
 
     assert upload(client).status_code == 202
     assert upload(client).status_code == 429
+
+
+def test_a_busy_model_is_explained_and_chat_goes_on(client, models, monkeypatch):
+    wait_until_processed(client, SAMPLE)
+    working = models.acomplete
+
+    async def busy(_prompt):
+        raise ModelBusyError
+
+    with client.websocket_connect(f"/ws/chat/{SAMPLE}") as socket:
+        monkeypatch.setattr(models, "acomplete", busy)
+        assert "try again in a minute" in ask(socket, "What is the rent?")[0]
+        monkeypatch.setattr(models, "acomplete", working)
+        assert ask(socket, "What is the rent?")[0].startswith("Found")
 
 
 def test_bad_messages_and_other_sites_are_turned_away(client, models):

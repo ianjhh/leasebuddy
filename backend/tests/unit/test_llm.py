@@ -5,7 +5,7 @@ import pytest
 
 from app.config import settings
 from app.rag import llm as llm_module
-from app.rag.llm import HostedModels, strip_code_fence
+from app.rag.llm import HostedModels, ModelBusyError, strip_code_fence
 
 
 @pytest.fixture(autouse=True)
@@ -31,6 +31,11 @@ async def test_complete_retries_a_busy_api():
         return httpx.Response(next(statuses), json={"choices": [{"message": {"content": "ok"}}]})
 
     assert (await models(handler).acomplete("hi")).text == "ok"
+
+
+async def test_a_used_up_quota_is_reported_as_busy():
+    with pytest.raises(ModelBusyError):
+        await models(lambda request: httpx.Response(429, json={})).acomplete("hi")
 
 
 async def test_complete_does_not_retry_a_bad_key():
