@@ -5,6 +5,9 @@ const WS_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/a
   .replace(/^http/, "ws")
   .replace(/\/api$/, "");
 
+// The server closes with this code when the lease was deleted or has expired.
+const LEASE_UNAVAILABLE = 4404;
+
 type ConnectionState = "connecting" | "connected" | "disconnected" | "error";
 
 export function useWebSocket(leaseId: string | null) {
@@ -14,6 +17,8 @@ export function useWebSocket(leaseId: string | null) {
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const reconnectAttemptsRef = useRef(0);
 
+  const awaitingReplyRef = useRef(false);
+
   const messageHandlerRef = useRef<(msg: WebSocketMessage) => void>(null);
 
   const onMessage = useCallback((handler: (msg: WebSocketMessage) => void) => {
@@ -22,6 +27,7 @@ export function useWebSocket(leaseId: string | null) {
 
   const sendMessage = useCallback((query: string) => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      awaitingReplyRef.current = true;
       wsRef.current.send(JSON.stringify({ type: "query", content: query }));
     } else {
       console.error("WebSocket is not connected");
@@ -45,6 +51,9 @@ export function useWebSocket(leaseId: string | null) {
     ws.onmessage = (event) => {
       try {
         const data: WebSocketMessage = JSON.parse(event.data);
+        if (data.type === "done" || data.type === "error") {
+          awaitingReplyRef.current = false;
+        }
         if (messageHandlerRef.current) {
           messageHandlerRef.current(data);
         }
@@ -53,8 +62,17 @@ export function useWebSocket(leaseId: string | null) {
       }
     };
 
-    ws.onclose = () => {
+    ws.onclose = (event) => {
       setConnectionState("disconnected");
+      if (awaitingReplyRef.current) {
+        // The rest of the answer is lost, so say so instead of waiting for it.
+        awaitingReplyRef.current = false;
+        messageHandlerRef.current?.({
+          type: "error",
+          message: "The connection dropped. Please ask again.",
+        });
+      }
+      if (event.code === LEASE_UNAVAILABLE) return;
       
       const attempts = reconnectAttemptsRef.current;
       const backoffMs = Math.min(1000 * Math.pow(2, attempts), 30000);

@@ -1,6 +1,18 @@
-import { Lease, UploadResponse } from "./types";
+import { Lease, ServerConfig, UploadResponse } from "./types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+
+export const SAMPLE_LEASE_URL = `${API_BASE_URL}/sample-lease.pdf`;
+
+export async function getServerConfig(signal: AbortSignal): Promise<ServerConfig> {
+  const response = await fetch(`${API_BASE_URL}/config`, { signal });
+
+  if (!response.ok) {
+    throw new Error("Failed to reach the server");
+  }
+
+  return response.json();
+}
 
 export async function uploadLease(file: File): Promise<UploadResponse> {
   const formData = new FormData();
@@ -19,9 +31,14 @@ export async function uploadLease(file: File): Promise<UploadResponse> {
   return response.json();
 }
 
-export async function getLease(leaseId: string): Promise<Lease> {
+// null means the lease is gone; a thrown error may be a passing network problem.
+export async function getLease(leaseId: string): Promise<Lease | null> {
   const response = await fetch(`${API_BASE_URL}/leases/${leaseId}`);
   
+  if (response.status === 404) {
+    return null;
+  }
+
   if (!response.ok) {
     throw new Error("Failed to fetch lease data");
   }

@@ -1,15 +1,22 @@
 export interface Lease {
-  id: string;
+  lease_id: string;
   filename: string;
-  status: "processing" | "completed" | "error";
-  pageCount: number;
-  createdAt: string;
+  status: "processing" | "extracted" | "completed" | "failed";
+  metadata: { error?: string } | null;
+}
+
+export interface ServerConfig {
+  demo: boolean;
+  max_upload_bytes: number;
+  max_pages: number | null;
+  accepts_images: boolean;
+  retention_minutes: number | null;
+  sample_lease_id: string | null;
+  max_question_chars: number;
 }
 
 export interface Citation {
-  chunkId: string;
-  pageNumber: number;
-  sectionTitle?: string;
+  page_num: number;
   snippet: string;
 }
 

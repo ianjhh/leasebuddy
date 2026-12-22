@@ -5,9 +5,10 @@ import { cn } from "./ui/Button";
 interface ChatInputProps {
   onSend: (message: string) => void;
   disabled?: boolean;
+  maxLength?: number;
 }
 
-export function ChatInput({ onSend, disabled }: ChatInputProps) {
+export function ChatInput({ onSend, disabled, maxLength }: ChatInputProps) {
   const [text, setText] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -42,6 +43,7 @@ export function ChatInput({ onSend, disabled }: ChatInputProps) {
         onKeyDown={handleKeyDown}
         placeholder={disabled ? "Please wait..." : "Ask about your lease..."}
         disabled={disabled}
+        maxLength={maxLength}
         className="w-full max-h-32 bg-transparent text-white placeholder-gray-500 resize-none outline-none py-3 px-4 rounded-xl text-sm"
         rows={1}
       />

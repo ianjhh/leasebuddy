@@ -5,16 +5,21 @@ import { useRouter } from "next/navigation";
 import { Sparkles, FileText, Search } from "lucide-react";
 import { FileUpload } from "@/components/FileUpload";
 import { ProcessingStatus } from "@/components/ProcessingStatus";
+import { SampleLeaseCard } from "@/components/SampleLeaseCard";
+import { ServerNotice } from "@/components/ServerNotice";
 import { useLeaseUpload } from "@/hooks/useLeaseUpload";
+import { useServerConfig } from "@/hooks/useServerConfig";
 
 export default function Home() {
   const router = useRouter(); 
   const { uploadFile, status, progress, errorMsg, readyLeaseId } = useLeaseUpload();
+  const { config, state: serverState } = useServerConfig();
+  const sampleLeaseId = config?.sample_lease_id;
 
   useEffect(() => {
     if (status === "completed" && readyLeaseId) {
       setTimeout(() => {
-        router.push(`/chat/${readyLeaseId}`);
+        router.push(`/chat?lease=${readyLeaseId}`);
       }, 1000);
     }
   }, [status, readyLeaseId, router]);
@@ -39,7 +44,20 @@ export default function Home() {
 
       <div className="w-full max-w-3xl mx-auto animate-fade-in" style={{ animationDelay: "200ms" }}>
         {status === "idle" || status === "error" || status === "uploading" ? (
-          <FileUpload onUpload={uploadFile} isLoading={status === "uploading"} />
+          <>
+            {(serverState === "waking" || serverState === "offline") && (
+              <ServerNotice state={serverState} />
+            )}
+            {sampleLeaseId && (
+              <SampleLeaseCard onOpen={() => router.push(`/chat?lease=${sampleLeaseId}`)} />
+            )}
+            <FileUpload
+              onUpload={uploadFile}
+              isLoading={status === "uploading"}
+              isReady={serverState === "ready"}
+              config={config}
+            />
+          </>
         ) : (
           <ProcessingStatus status={status} progress={progress} />
         )}

@@ -1,13 +1,28 @@
 import React, { useCallback, useState } from "react";
 import { FileUp, File as FileIcon, X } from "lucide-react";
+import { ServerConfig } from "@/lib/types";
 import { cn, Button } from "./ui/Button";
 
 interface FileUploadProps {
   onUpload: (file: File) => void;
   isLoading: boolean;
+  isReady: boolean;
+  config: ServerConfig | null;
 }
 
-export function FileUpload({ onUpload, isLoading }: FileUploadProps) {
+const DEFAULT_MAX_BYTES = 20 * 1024 * 1024;
+
+export function FileUpload({ onUpload, isLoading, isReady, config }: FileUploadProps) {
+  const maxMb = Math.floor((config?.max_upload_bytes ?? DEFAULT_MAX_BYTES) / 1024 / 1024);
+  const acceptsImages = config?.accepts_images ?? false;
+
+  // Until the server has answered, only promise what every setup accepts.
+  const hint = !config
+    ? "PDF"
+    : `${acceptsImages ? "PDF, JPG, PNG or TIFF" : "PDF with selectable text"} (max. ${maxMb} MB${
+        config.max_pages ? `, ${config.max_pages} pages` : ""
+      })`;
+
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,16 +38,16 @@ export function FileUpload({ onUpload, isLoading }: FileUploadProps) {
   }, []);
 
   const validateAndSelectFile = useCallback((file: File) => {
-    if (file.size > 20 * 1024 * 1024) {
-      setError("File is too large. Max size is 20MB.");
+    if (file.size > maxMb * 1024 * 1024) {
+      setError(`File is too large. Max size is ${maxMb}MB.`);
       return;
     }
-    if (!file.type.includes("pdf") && !file.type.includes("image")) {
-      setError("Only PDFs and Images are supported.");
+    if (!file.type.includes("pdf") && !(acceptsImages && file.type.includes("image"))) {
+      setError(acceptsImages ? "Only PDFs and Images are supported." : "Only PDFs are supported.");
       return;
     }
     setSelectedFile(file);
-  }, []);
+  }, [acceptsImages, maxMb]);
 
   const onDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -73,12 +88,12 @@ export function FileUpload({ onUpload, isLoading }: FileUploadProps) {
               <FileUp className="w-8 h-8 text-primary" />
             </div>
             <p className="mb-2 text-lg font-semibold">Click to upload or drag and drop</p>
-            <p className="text-sm text-gray-400">PDF, JPG, PNG or TIFF (MAX. 20MB)</p>
+            <p className="text-sm text-gray-400">{hint}</p>
           </div>
           <input 
             type="file" 
             className="hidden" 
-            accept=".pdf,image/*" 
+            accept={acceptsImages ? ".pdf,image/*" : ".pdf"}
             onChange={onFileChange}
           />
         </label>
@@ -110,11 +125,19 @@ export function FileUpload({ onUpload, isLoading }: FileUploadProps) {
           <Button 
             className="w-full" 
             onClick={handleUploadClick}
+            disabled={!isReady}
             isLoading={isLoading}
           >
             {isLoading ? "Processing..." : "Analyze Document"}
           </Button>
         </div>
+      )}
+
+      {config?.demo && (
+        <p className="text-center text-xs text-gray-400 mt-4 leading-relaxed">
+          Your file isn&apos;t kept, and its text is deleted after {config.retention_minutes} minutes.
+          Answers come from a third-party AI model, so please don&apos;t upload anything confidential.
+        </p>
       )}
 
       {error && (

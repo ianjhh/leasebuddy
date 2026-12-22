@@ -1,22 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, FileText, AlertCircle } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft, FileText, AlertCircle, ExternalLink, Trash2 } from "lucide-react";
 import { useChat } from "@/hooks/useChat";
-import { getLease } from "@/lib/api";
+import { useServerConfig } from "@/hooks/useServerConfig";
+import { SAMPLE_LEASE_URL, deleteLease, getLease } from "@/lib/api";
 import { Lease } from "@/lib/types";
 import { MessageBubble } from "@/components/MessageBubble";
 import { ChatInput } from "@/components/ChatInput";
+import { SuggestedQuestions } from "@/components/SuggestedQuestions";
 import { Button } from "@/components/ui/Button";
 
 // Nothing to subscribe to: the value only differs between server and client.
 const subscribeToNothing = () => () => {};
 
-export default function ChatPage() {
-  const params = useParams(); 
+export function ChatView() {
   const router = useRouter();
-  const leaseId = params.leaseId as string;
+  const leaseId = useSearchParams().get("lease");
   
   // false while rendering on the server, true in the browser, so the page
   // renders nothing until hydration and avoids a mismatch.
@@ -26,19 +27,42 @@ export default function ChatPage() {
 
   const { messages, isStreaming, isThinking, sendQuery, connectionState } = useChat(leaseId);
   
+  const { config } = useServerConfig();
+  const [isDeleting, setIsDeleting] = useState(false);
+  const isSample = config !== null && leaseId === config.sample_lease_id;
+  const isBusy = isStreaming || isThinking || connectionState !== "connected";
+
+  const handleDelete = async () => {
+    if (!leaseId) return;
+    setIsDeleting(true);
+    try {
+      await deleteLease(leaseId);
+      router.push("/");
+    } catch {
+      setIsDeleting(false);
+      setError("The lease couldn't be deleted. Please try again.");
+    }
+  };
+
   const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     async function loadLease() {
+      if (!leaseId) {
+        setError("Document not found.");
+        return;
+      }
       try {
         const data = await getLease(leaseId);
-        if (data.status !== "completed") {
+        if (!data) {
+          setError("This document no longer exists. Uploads are deleted after a while.");
+        } else if (data.status !== "completed") {
           setError("This document is not ready yet.");
         } else {
           setLease(data);
         }
       } catch {
-        setError("Document not found.");
+        setError("The server couldn't be reached. Please try again in a minute.");
       }
     }
     loadLease();
@@ -95,6 +119,27 @@ export default function ChatPage() {
             </div>
           </div>
         </div>
+        {isSample && (
+          <a
+            href={SAMPLE_LEASE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2 text-xs text-gray-400 hover:text-white transition-colors"
+          >
+            <ExternalLink className="w-4 h-4" />
+            <span>Read the lease</span>
+          </a>
+        )}
+        {config && !isSample && lease && (
+          <button
+            onClick={handleDelete}
+            disabled={isDeleting}
+            className="flex items-center gap-2 text-xs text-gray-400 hover:text-white transition-colors disabled:opacity-50"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>{isDeleting ? "Deleting..." : "Delete lease"}</span>
+          </button>
+        )}
       </header>
 
       <div ref={logRef} className="flex-1 overflow-y-auto p-4 sm:p-6 scroll-smooth">
@@ -118,6 +163,9 @@ export default function ChatPage() {
                   </div>
                 </div>
               )}
+              {messages.length === 1 && (
+                <SuggestedQuestions onSelect={sendQuery} disabled={isBusy} />
+              )}
               <div className="h-4" />
             </div>
         </div>
@@ -127,7 +175,8 @@ export default function ChatPage() {
         <div className="max-w-3xl mx-auto">
           <ChatInput 
             onSend={sendQuery} 
-            disabled={isStreaming || isThinking || connectionState !== "connected"} 
+            disabled={isBusy}
+            maxLength={config?.max_question_chars}
           />
           <p className="text-center text-xs text-gray-500 mt-3">
             AI can make mistakes. Always verify important legal details in the original document.

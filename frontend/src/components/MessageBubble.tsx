@@ -59,11 +59,10 @@ export function MessageBubble({ message, isStreaming }: MessageBubbleProps) {
                 {message.citations.map((cite, idx) => (
                   <div key={idx} className="group relative">
                     <span className="inline-flex items-center px-2 py-1 rounded bg-white/5 border border-white/10 text-xs text-gray-300 cursor-help hover:bg-white/10 transition-colors">
-                      Page {cite.pageNumber}
+                      Page {cite.page_num}
                     </span>
                     
                     <div className="absolute bottom-full left-0 mb-2 w-64 p-3 bg-gray-900 border border-gray-700 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10 text-xs">
-                      {cite.sectionTitle && <p className="font-bold text-white mb-1">{cite.sectionTitle}</p>}
                       <p className="text-gray-300 italic line-clamp-4">&quot;{cite.snippet}&quot;</p>
                     </div>
                   </div>

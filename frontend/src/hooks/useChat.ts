@@ -9,7 +9,7 @@ export function useChat(leaseId: string | null) {
   const [messages, setMessages] = useState<ChatMessage[]>(() => [{
     id: "greeting",
     role: "assistant",
-    content: "Hi there! 👋 Ask me anything about the document you just uploaded!",
+    content: "Hi there! 👋 Ask me anything about this lease!",
     createdAt: new Date().toISOString(),
   }]);
   const [isStreaming, setIsStreaming] = useState(false);
