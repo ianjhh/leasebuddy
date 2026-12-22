@@ -133,6 +133,31 @@ bun dev
 
 Then open [http://localhost:3000](http://localhost:3000). The API documentation is at [http://localhost:8000/docs](http://localhost:8000/docs).
 
+### Public demo
+
+`DEMO_MODE=true` runs LeaseBuddy as a public demo on small, inexpensive hosting. Visitors upload a PDF, or open a bundled sample lease, and get live answers from the same agent, search and prompts. Two parts differ from the setup above:
+
+- **Models:** `MODEL_PROVIDER=hosted` calls an OpenAI-compatible API, such as Gemini, instead of Ollama.
+- **Processing:** PDFs are read, chunked and embedded inside the API instead of on AWS. Scans need Textract, so the demo turns them away.
+
+The evaluation numbers above were measured with the local models. They don't describe the hosted ones until the suite is run with `MODEL_PROVIDER=hosted`.
+
+Uploads are deleted after an hour, or sooner with the Delete button. Uploads and questions are limited per visitor and per day; the `DEMO_*` settings in [`backend/app/config.py`](backend/app/config.py) hold the limits. They are counted in memory and start over when the API restarts, so also set a spending cap with the model provider.
+
+To deploy it on [Render](https://render.com) with [`render.yaml`](render.yaml):
+
+1. Create a free [Neon](https://neon.com) Postgres project in AWS US East (N. Virginia), and copy its connection string with **Connection pooling** turned off.
+2. Create a Gemini API key. Google may use free-tier content to improve its products, so use a key with billing enabled if visitors might upload real leases.
+3. In Render, choose **New > Blueprint**, pick this repository, and enter both values when asked.
+4. Check the two URLs Render assigns. If either differs from the one in `render.yaml`, update it there and push.
+
+To serve the frontend from a folder of another site instead, build it as static files and copy `frontend/out` there. The site's origin must be listed in `CORS_ORIGINS`.
+
+```bash
+cd frontend
+BASE_PATH=/leasebuddy NEXT_PUBLIC_API_URL=https://leasebuddy-api.onrender.com/api bun run build:static
+```
+
 ### Useful commands
 
 | Command | Description |
@@ -146,7 +171,7 @@ Then open [http://localhost:3000](http://localhost:3000). The API documentation 
 
 ```bash
 cd backend
-poetry run pytest tests/ -v           # unit tests and golden QA checks
+poetry run pytest tests/ -v           # unit, golden QA and demo tests (needs PostgreSQL)
 poetry run ruff check .               # linting
 poetry run mypy .                     # type checking
 
@@ -167,15 +192,16 @@ leasebuddy/
 │   │   ├── services/       # document processing, chat service
 │   │   └── main.py         # FastAPI app
 │   ├── alembic/            # database migrations
-│   ├── evals/              # evaluation suite and dataset generator
+│   ├── evals/              # evaluation suite, dataset and sample lease generators
 │   ├── results/            # evaluation results and METRICS.md
-│   └── tests/              # unit tests and golden QA set
+│   └── tests/              # unit and integration tests, golden QA set
 ├── frontend/               # Next.js app: upload page and chat
 ├── lambdas/                # classify, extract and chunk_embed Lambdas
 ├── infra/
 │   ├── aws/                # Step Functions, S3 event and IAM definitions
 │   ├── aws_deployment/     # deployment script
 │   └── docker/             # docker-compose for local services
+├── render.yaml             # public demo on Render
 └── Makefile
 ```
 
