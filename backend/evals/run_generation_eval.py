@@ -106,6 +106,11 @@ async def run_e2e(item: dict, lease_ids: dict[int, str]) -> dict:
 # optional LLM judge
 # --------------------------------------------------------------------------
 async def ollama(prompt: str) -> str:
+    if settings.MODEL_PROVIDER == "hosted":
+        from app.rag.llm import llm
+
+        return (await llm.acomplete(prompt)).text
+
     async with httpx.AsyncClient() as client:
         response = await client.post(
             f"{settings.OLLAMA_BASE_URL}/api/generate",

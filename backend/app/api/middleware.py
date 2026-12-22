@@ -3,14 +3,31 @@
 import logging
 import time
 
-import redis.asyncio as redis
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse, Response
 
 from app.config import settings
+from app.services.rate_limit import client_ip, limiter
 
 logger = logging.getLogger(__name__)
+
+MULTIPART_OVERHEAD_BYTES = 64 * 1024
+
+class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
+    """
+    Turns away oversized requests by their Content-Length, before the body is
+    received. The upload route checks the file itself, but only once it has arrived.
+    """
+    async def dispatch(self, request: Request, call_next) -> Response:
+        content_length = request.headers.get("Content-Length", "")
+        limit = settings.max_upload_bytes
+        if content_length.isdigit() and int(content_length) > limit + MULTIPART_OVERHEAD_BYTES:
+            return JSONResponse(
+                status_code=413,
+                content={"detail": f"File too large. Maximum size is {limit // (1024 * 1024)}MB."}
+            )
+        return await call_next(request)
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
     """Logs every incoming request and how long it took to process."""
@@ -27,36 +44,17 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
 class SimpleRateLimitMiddleware(BaseHTTPMiddleware):
     """
-    Sliding-window rate limiter using Redis.
+    Sliding-window rate limiter.
     Allows at most `max_requests` requests per `window_seconds` per client IP.
+    Only sees HTTP requests; the chat WebSocket applies its own limits.
     """
     def __init__(self, app, max_requests: int = 60, window_seconds: int = 60):
         super().__init__(app)
         self.max_requests = max_requests
         self.window_seconds = window_seconds
-        self.redis = redis.from_url(settings.REDIS_URL, encoding="utf-8", decode_responses=True)
 
     async def dispatch(self, request: Request, call_next) -> Response:
-        forwarded_for = request.headers.get("X-Forwarded-For")
-        if forwarded_for:
-            # Take the first IP (the original client) from the comma-separated list
-            client_ip = forwarded_for.split(",")[0].strip()
-        else:
-            client_ip = request.client.host
-        now = time.time()
-        window_start = now - self.window_seconds
-        key = f"rate_limit:{client_ip}"
-
-        async with self.redis.pipeline(transaction=True) as pipe:
-            pipe.zremrangebyscore(key, 0, window_start)
-            pipe.zcard(key)
-            pipe.zadd(key, {str(now): now})
-            pipe.expire(key, self.window_seconds)
-            results = await pipe.execute()
-
-        request_count = results[1]
-
-        if request_count >= self.max_requests:
+        if not await limiter.allow(client_ip(request), self.max_requests, self.window_seconds):
             return JSONResponse(
                 status_code=429,
                 content={"detail": f"Rate limit exceeded. Max {self.max_requests} requests per {self.window_seconds}s."}

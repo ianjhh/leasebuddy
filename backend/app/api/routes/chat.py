@@ -5,73 +5,105 @@ import logging
 from uuid import UUID
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from llama_index.llms.ollama import Ollama
+from sqlalchemy import select
 
 from app.config import settings
-from app.rag.agent import run_agent
-from app.rag.prompts import QA_SYSTEM_PROMPT, build_context_string
+from app.db.session import AsyncSessionLocal
+from app.models.lease import LeaseDocument
+from app.rag.agent import cited_chunks, run_retrieval, stream_answer
+from app.services.demo import is_expired
+from app.services.rate_limit import demo_quota_error
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-llm = Ollama(
-    model=settings.LLM_MODEL,
-    base_url=settings.OLLAMA_BASE_URL,
-    request_timeout=120.0,
-    context_window=4096,
-    additional_kwargs={"num_ctx": 4096},
-)
+# Close codes from 4000 up are free for applications to define. The frontend
+# stops reconnecting when it sees this one.
+LEASE_UNAVAILABLE = 4404
+
+
+async def lease_is_ready(lease_id: UUID) -> bool:
+    async with AsyncSessionLocal() as db:
+        lease = (
+            await db.execute(select(LeaseDocument).where(LeaseDocument.id == lease_id))
+        ).scalar_one_or_none()
+    return lease is not None and lease.status == "completed" and not is_expired(lease)
+
+
+def parse_question(raw_message: str) -> str | None:
+    """The question in a client message, or None if it isn't a usable one."""
+    try:
+        data = json.loads(raw_message)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(data, dict) or data.get("type") != "query":
+        return None
+    content = data.get("content")
+    return content.strip() or None if isinstance(content, str) else None
+
+
+async def answer_question(websocket: WebSocket, lease_id: UUID, question: str) -> None:
+    state = await run_retrieval(lease_id, question)
+
+    answer = ""
+    async for token in stream_answer(state):
+        answer += token
+        await websocket.send_json({"type": "token", "content": token})
+
+    # Send citations after streaming completes
+    await websocket.send_json({
+        "type": "citations",
+        "data": [
+            {"page_num": c.page, "snippet": c.text}
+            for c in cited_chunks(answer, state.retrieved_chunks)
+        ],
+    })
+    await websocket.send_json({"type": "done"})
 
 
 @router.websocket("/ws/chat/{lease_id}")
 async def websocket_chat(websocket: WebSocket, lease_id: UUID) -> None:
     """WebSocket endpoint for real-time chat with a lease using true LLM token streaming."""
+    # CORS doesn't cover WebSockets, so other sites are turned away here.
+    origin = websocket.headers.get("origin")
+    if origin and origin not in settings.CORS_ORIGINS:
+        await websocket.close(code=1008)
+        return
+
     await websocket.accept()
 
     try:
         while True:
-            raw_message = await websocket.receive_text()
-            data = json.loads(raw_message)
+            question = parse_question(await websocket.receive_text())
+            if question is None:
+                continue
 
-            if data.get("type") == "query":
-                user_query = data.get("content")
-
-                # Run the agent to get retrieval + relevance checking
-                final_state = await run_agent(lease_id, user_query)
-
-                # Build context from retrieved chunks
-                chunks_as_dicts = [
-                    {"page": c.page, "text": c.text}
-                    for c in final_state.retrieved_chunks
-                ]
-                context_string = build_context_string(chunks_as_dicts)
-                system_prompt = QA_SYSTEM_PROMPT.format(context_string=context_string)
-
-                # Stream tokens directly from the LLM
-                prompt = f"{system_prompt}\n\nQuestion: {user_query}"
-                async for token_response in await llm.astream_complete(prompt):
-                    await websocket.send_json({
-                        "type": "token",
-                        "content": token_response.delta,
-                    })
-
-                # Send citations after streaming completes
+            if len(question) > settings.MAX_QUESTION_CHARS:
+                problem = f"Please keep questions under {settings.MAX_QUESTION_CHARS} characters."
+            elif not await lease_is_ready(lease_id):
                 await websocket.send_json({
-                    "type": "citations",
-                    "data": [
-                        {"page_num": c.page, "snippet": c.text}
-                        for c in final_state.retrieved_chunks
-                    ],
+                    "type": "error",
+                    "message": "This lease is no longer available. Please upload it again.",
                 })
+                await websocket.close(code=LEASE_UNAVAILABLE)
+                return
+            else:
+                problem = await demo_quota_error(websocket, "question")
 
-                await websocket.send_json({"type": "done"})
+            if problem:
+                await websocket.send_json({"type": "error", "message": problem})
+                continue
 
+            try:
+                await answer_question(websocket, lease_id, question)
+            except WebSocketDisconnect:
+                raise
+            except Exception:
+                logger.exception("Failed to answer a question on lease %s", lease_id)
+                await websocket.send_json({
+                    "type": "error",
+                    "message": "An internal error occurred. Please try again.",
+                })
     except WebSocketDisconnect:
         logger.info("Client disconnected from lease %s", lease_id)
-    except Exception:
-        logger.exception("WebSocket error for lease %s", lease_id)
-        await websocket.send_json({
-            "type": "error",
-            "message": "An internal error occurred. Please try again.",
-        })

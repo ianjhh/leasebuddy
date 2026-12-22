@@ -7,7 +7,7 @@ from llama_index.core.node_parser import SentenceSplitter
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.lease import LeaseChunk
-from app.rag import embedding_model
+from app.rag.llm import embed_texts
 
 logger = logging.getLogger(__name__)
 
@@ -24,28 +24,28 @@ async def index_document(
     logger.info("Indexing lease %s...", lease_id)
 
     splitter = SentenceSplitter(chunk_size=512, chunk_overlap=50)
-    chunk_models: list[LeaseChunk] = []
+    texts: list[str] = []
+    page_numbers: list[int] = []
 
     for page in extracted_pages:
-        page_num = page["page_num"]
-        text = page["text"]
-
-        if not text.strip():
+        if not page["text"].strip():
             continue
+        for chunk_text in splitter.split_text(page["text"]):
+            texts.append(chunk_text)
+            page_numbers.append(page["page_num"])
 
-        text_chunks = splitter.split_text(text)
+    embeddings = await embed_texts(texts)
 
-        for chunk_text in text_chunks:
-            embedding: list[float] = await embedding_model.aget_text_embedding(chunk_text)
-
-            chunk = LeaseChunk(
-                id=uuid.uuid4(),
-                document_id=uuid.UUID(lease_id),
-                text_content=chunk_text,
-                embedding=embedding,
-                chunk_metadata={"page_number": page_num}
-            )
-            chunk_models.append(chunk)
+    chunk_models = [
+        LeaseChunk(
+            id=uuid.uuid4(),
+            document_id=uuid.UUID(lease_id),
+            text_content=chunk_text,
+            embedding=embedding,
+            chunk_metadata={"page_number": page_num},
+        )
+        for chunk_text, page_num, embedding in zip(texts, page_numbers, embeddings, strict=True)
+    ]
 
     db.add_all(chunk_models)
     await db.commit()

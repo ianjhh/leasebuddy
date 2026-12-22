@@ -48,15 +48,14 @@ jobs:
         continue-on-error: true
         run: cd backend && poetry run mypy .
 
-      - name: Run Unit Tests
-        # Settings requires these at import time; the unit tests don't connect
-        # to Redis or AWS, so placeholders are enough.
+      - name: Run Tests
+        # The integration tests run the public demo against the Postgres service
+        # with stand-in models. Without REDIS_URL, rate limits stay in memory.
         env:
           DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/leasebuddy_test
-          REDIS_URL: redis://localhost:6379/0
+          REDIS_URL: ""
           API_SECRET_KEY: ci-test-secret
-          AWS_DEFAULT_REGION: us-east-1
-        run: cd backend && poetry run pytest tests/unit/ -v
+        run: cd backend && poetry run pytest tests/ -v
         
   frontend-lint-test:
     runs-on: ubuntu-latest
