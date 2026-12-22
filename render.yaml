@@ -7,7 +7,7 @@ services:
   - type: web
     runtime: docker
     name: leasebuddy-api
-    region: virginia
+    region: oregon # the same region as the Neon database
     # Free services sleep after 15 idle minutes. Change to 0.5c-512mb to keep it awake.
     plan: free
     rootDir: backend

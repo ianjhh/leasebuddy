@@ -146,7 +146,7 @@ Uploads are deleted after an hour, or sooner with the Delete button. Uploads and
 
 To deploy it on [Render](https://render.com) with [`render.yaml`](render.yaml):
 
-1. Create a free [Neon](https://neon.com) Postgres project in AWS US East (N. Virginia), and copy its connection string with **Connection pooling** turned off.
+1. Create a free [Neon](https://neon.com) Postgres project in AWS US West 2 (Oregon), the region in `render.yaml`, and copy its connection string with **Connection pooling** turned off.
 2. Create a Gemini API key. Google may use free-tier content to improve its products, so use a key with billing enabled if visitors might upload real leases.
 3. In Render, choose **New > Blueprint**, pick this repository, and enter both values when asked.
 4. Check the two URLs Render assigns. If either differs from the one in `render.yaml`, update it there and push.
