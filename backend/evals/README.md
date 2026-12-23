@@ -51,6 +51,25 @@ limit continues where it stopped when it is started again.
 live configuration on every pull request that touches the RAG code, and fails it
 when a score is too low. The label `full-eval` compares every way of answering.
 
+## What was tried and dropped
+
+The varied questions showed that the word half of the hybrid search finds almost
+nothing on its own, because PostgreSQL's `plainto_tsquery` wants every word of
+the question in one passage. Two textbook fixes were measured with
+`nomic-embed-text` on the 53 varied questions that have an answer and need no
+earlier conversation:
+
+| Hybrid search | everything found in the best 5 |
+|---|---|
+| as it is | 94% |
+| matching any word instead of all of them | 85% |
+| the `search_query:` and `search_document:` prefixes that the embedding model was trained with | 89% |
+| both | 89% |
+
+Neither helped, so the search stayed as it was. With 53 questions these gaps are
+within the margin of error: this says that there is no reason to change it, not
+that the alternatives are worse.
+
 ## What it doesn't show
 
 - 75 questions give wide margins: at 85% correct, the 95% interval is about ±8
