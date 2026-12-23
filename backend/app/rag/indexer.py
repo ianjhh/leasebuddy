@@ -2,6 +2,7 @@
 
 import logging
 import uuid
+from typing import Any
 
 from llama_index.core.node_parser import SentenceSplitter
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,8 +14,8 @@ logger = logging.getLogger(__name__)
 
 
 async def index_document(
-    lease_id: str,
-    extracted_pages: list[dict],
+    lease_id: uuid.UUID,
+    extracted_pages: list[dict[str, Any]],
     db: AsyncSession
 ) -> int:
     """
@@ -39,7 +40,7 @@ async def index_document(
     chunk_models = [
         LeaseChunk(
             id=uuid.uuid4(),
-            document_id=uuid.UUID(lease_id),
+            document_id=lease_id,
             text_content=chunk_text,
             embedding=embedding,
             chunk_metadata={"page_number": page_num},

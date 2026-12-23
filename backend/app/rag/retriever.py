@@ -1,87 +1,81 @@
 # backend/app/rag/retriever.py
 
+from typing import Any
+from uuid import UUID
+
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.rag import embedding_model
+from app.rag.llm import embed_text
+
+RRF_K = 60
+CANDIDATES_PER_RESULT = 10
+
+# Every search is limited to one lease, which has a few hundred chunks at most.
+# Comparing the question with all of them is exact and takes milliseconds, so
+# there is no approximate (HNSW) index; the index that matters is on document_id.
+HYBRID_SEARCH = text("""
+WITH
+lease AS MATERIALIZED (
+    SELECT
+        id,
+        text_content,
+        (chunk_metadata->>'page_number')::int AS page_number,
+        embedding <=> CAST(:query_embedding AS vector) AS distance,
+        to_tsvector('english', text_content) AS words
+    FROM lease_chunks
+    WHERE document_id = :lease_id
+),
+semantic_search AS (
+    SELECT id, ROW_NUMBER() OVER (ORDER BY distance, id) AS rank
+    FROM lease
+    ORDER BY rank
+    LIMIT :candidates
+),
+keyword_search AS (
+    SELECT id, ROW_NUMBER() OVER (ORDER BY ts_rank(words, query) DESC, id) AS rank
+    FROM lease, plainto_tsquery('english', :query_text) AS query
+    WHERE words @@ query
+    ORDER BY rank
+    LIMIT :candidates
+),
+fused AS (
+    SELECT id, SUM(1.0 / (:rrf_k + rank)) AS score
+    FROM (SELECT * FROM semantic_search UNION ALL SELECT * FROM keyword_search) AS ranked
+    GROUP BY id
+)
+SELECT lease.id, lease.text_content, lease.page_number, fused.score
+FROM fused JOIN lease USING (id)
+ORDER BY fused.score DESC, lease.id
+LIMIT :limit
+""")
 
 
 async def hybrid_search(
     db: AsyncSession,
-    lease_id: str,
+    lease_id: UUID,
     query_text: str,
-    limit: int = 5
-) -> list[dict]:
+    limit: int = 5,
+) -> list[dict[str, Any]]:
     """
-    Performs a hybrid search combining semantic (vector) and keyword (full-text) search,
-    merged using Reciprocal Rank Fusion (RRF).
+    Search one lease by meaning (vectors) and by words (full text), and merge
+    the two rankings with Reciprocal Rank Fusion.
     """
-    query_embedding: list[float] = await embedding_model.aget_text_embedding(query_text)
-    query_embedding_str = "[" + ",".join(str(x) for x in query_embedding) + "]"
-    
-    rrf_query = text("""
-    WITH
-    semantic_search AS (
-        SELECT
-            lc.id,
-            lc.text_content,
-            (lc.chunk_metadata->>'page_number')::int AS page_number,
-            ROW_NUMBER() OVER (ORDER BY lc.embedding <=> CAST(:query_embedding AS vector)) AS rank
-        FROM lease_chunks lc
-        WHERE lc.document_id = CAST(:lease_id AS uuid)
-        LIMIT :candidate_limit
-    ),
-    keyword_search AS (
-        SELECT
-            lc.id,
-            lc.text_content,
-            (lc.chunk_metadata->>'page_number')::int AS page_number,
-            ROW_NUMBER() OVER (
-                ORDER BY ts_rank(
-                    to_tsvector('english', lc.text_content),
-                    plainto_tsquery('english', :query_text)
-                ) DESC
-            ) AS rank
-        FROM lease_chunks lc
-        WHERE lc.document_id = CAST(:lease_id AS uuid)
-          AND to_tsvector('english', lc.text_content) @@ plainto_tsquery('english', :query_text)
-        LIMIT :candidate_limit
-    ),
-    rrf_scores AS (
-        SELECT
-            COALESCE(s.id, k.id)                                          AS chunk_id,
-            COALESCE(s.text_content, k.text_content)                      AS text_content,
-            COALESCE(s.page_number, k.page_number)                        AS page_number,
-            COALESCE(1.0 / (60.0 + s.rank), 0.0)
-                + COALESCE(1.0 / (60.0 + k.rank), 0.0)                   AS rrf_score
-        FROM semantic_search s
-        FULL OUTER JOIN keyword_search k ON s.id = k.id
-    )
-    SELECT chunk_id, text_content, page_number, rrf_score
-    FROM rrf_scores
-    ORDER BY rrf_score DESC
-    LIMIT :limit;
-    """)
-    
-    result = await db.execute(
-        rrf_query,
-        {
-            "query_embedding": query_embedding_str,
-            "query_text": query_text,
-            "lease_id": str(lease_id),
-            "candidate_limit": limit * 10,
-            "limit": limit,
-        }
-    )
-    
-    rows = result.fetchall()
-    
+    embedding = await embed_text(query_text)
+    rows = await db.execute(HYBRID_SEARCH, {
+        "query_embedding": "[" + ",".join(map(str, embedding)) + "]",
+        "query_text": query_text,
+        "lease_id": lease_id,
+        "candidates": limit * CANDIDATES_PER_RESULT,
+        "rrf_k": RRF_K,
+        "limit": limit,
+    })
     return [
         {
-            "id": str(row.chunk_id),
+            "id": str(row.id),
             "text": row.text_content,
             "page": row.page_number,
-            "score": float(row.rrf_score),
+            "score": float(row.score),
         }
         for row in rows
     ]

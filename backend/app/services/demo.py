@@ -6,14 +6,16 @@ import asyncio
 import hashlib
 import logging
 import uuid
-from datetime import UTC, datetime, timedelta
+from collections.abc import Coroutine
+from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy import delete, select, update
 
 from app.config import settings
 from app.db.session import AsyncSessionLocal
-from app.models.lease import LeaseChunk, LeaseDocument
+from app.models.lease import LeaseChunk, LeaseDocument, utc_now
 from app.rag.indexer import index_document
 from app.services.document_processor import DocumentError, process_document
 
@@ -25,15 +27,10 @@ SAMPLE_LEASE_FILENAME = "sample-lease.pdf"
 
 # Each PDF is held in memory while it is processed, and the host is small.
 _ingest_slots = asyncio.Semaphore(2)
-_background_tasks: set[asyncio.Task] = set()
+_background_tasks: set[asyncio.Task[None]] = set()
 
 
-def _now() -> datetime:
-    # lease_documents.created_at is naive UTC
-    return datetime.now(UTC).replace(tzinfo=None)
-
-
-def run_in_background(coroutine) -> None:
+def run_in_background(coroutine: Coroutine[Any, Any, None]) -> None:
     """asyncio only keeps weak references to tasks, so hold on to them until they finish."""
     task = asyncio.create_task(coroutine)
     _background_tasks.add(task)
@@ -46,14 +43,14 @@ def cancel_background_tasks() -> None:
 
 
 def expires_at(lease: LeaseDocument) -> datetime | None:
-    if not settings.DEMO_MODE or lease.id == SAMPLE_LEASE_ID:
+    if not settings.DEMO_MODE or lease.id == SAMPLE_LEASE_ID or lease.created_at is None:
         return None
     return lease.created_at + timedelta(minutes=settings.DEMO_LEASE_TTL_MINUTES)
 
 
 def is_expired(lease: LeaseDocument) -> bool:
     expiry = expires_at(lease)
-    return expiry is not None and expiry <= _now()
+    return expiry is not None and expiry <= utc_now()
 
 
 async def _ingest(lease_id: uuid.UUID, contents: bytes, filename: str, metadata: dict) -> None:
@@ -63,7 +60,7 @@ async def _ingest(lease_id: uuid.UUID, contents: bytes, filename: str, metadata:
         async with _ingest_slots:
             pages = await process_document(contents, filename, max_pages=settings.DEMO_MAX_PAGES)
             async with AsyncSessionLocal() as db:
-                await index_document(str(lease_id), pages, db)
+                await index_document(lease_id, pages, db)
         metadata = {**metadata, "page_count": len(pages)}
     except DocumentError as exc:
         status, metadata = "failed", {**metadata, "error": str(exc)}

@@ -2,10 +2,8 @@
 
 from collections.abc import AsyncGenerator
 
-import redis.asyncio as redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import settings
 from app.db.session import AsyncSessionLocal
 
 
@@ -17,14 +15,3 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
     """
     async with AsyncSessionLocal() as session:
         yield session
-
-async def get_redis() -> AsyncGenerator[redis.Redis, None]:
-    """
-    Dependency to get a Redis connection.
-    'try/finally' ensures the connection is always closed.
-    """
-    client = redis.from_url(settings.REDIS_URL, encoding="utf-8", decode_responses=True)
-    try:
-        yield client
-    finally:
-        await client.aclose()

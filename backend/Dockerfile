@@ -29,12 +29,6 @@ RUN apt-get update && apt-get install -y libpq5 curl && rm -rf /var/lib/apt/list
 COPY --from=builder /opt/venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
 
-# Importing LlamaIndex downloads its sentence tokenizer (punkt_tab), but this
-# version checks for the old one (punkt), so it goes back to the network on every
-# start. Download it now and leave an empty punkt folder to satisfy the check.
-RUN python -c "import os, llama_index.core as c; \
-    os.makedirs(os.path.join(os.path.dirname(c.__file__), '_static/nltk_cache/tokenizers/punkt'), exist_ok=True)"
-
 COPY . .
 
 EXPOSE 8000

@@ -22,7 +22,10 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-ALLOWED_EXTENSIONS = {"pdf", "png", "jpg", "jpeg", "tiff"}
+ALLOWED_EXTENSIONS = {"pdf", "png", "jpg", "jpeg", "tif", "tiff"}
+
+# The rest of the metadata is for the pipeline, including the extracted text
+PUBLIC_METADATA = {"file_size_bytes", "page_count", "error"}
 
 
 @lru_cache
@@ -150,14 +153,16 @@ async def find_lease(lease_id: str, db: AsyncSession) -> LeaseDocument:
 async def get_lease(
     lease_id: str,
     db: AsyncSession = Depends(get_db)
-) -> dict:
+) -> dict[str, Any]:
     """Get the status of a lease document by ID."""
     lease = await find_lease(lease_id, db)
     return {
         "lease_id": str(lease.id),
         "filename": lease.filename,
         "status": lease.status,
-        "metadata": lease.metadata_,
+        "metadata": {
+            key: value for key, value in (lease.metadata_ or {}).items() if key in PUBLIC_METADATA
+        },
     }
 
 

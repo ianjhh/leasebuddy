@@ -13,12 +13,10 @@ class Settings(BaseSettings):
     # App Settings
     PROJECT_NAME: str = "LeaseBuddy API"
     ENVIRONMENT: str = "development"
-    API_SECRET_KEY: str  # No default — must be set via env var
 
     # Server Settings
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
     MAX_UPLOAD_SIZE_BYTES: int = 20 * 1024 * 1024  # 20 MB
-    CACHE_TTL_SECONDS: int = 3600  # 1 hour
 
     # Database Settings
     DATABASE_URL: str
@@ -35,10 +33,22 @@ class Settings(BaseSettings):
     HOSTED_BASE_URL: str = GEMINI_OPENAI_BASE_URL
     HOSTED_API_KEY: str = ""
     HOSTED_REASONING_EFFORT: str = ""  # e.g. "minimal"; empty leaves the model's default
+    HOSTED_REQUESTS_PER_MINUTE: int = 0  # Spaces calls out for free tiers; 0 means no limit
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     LLM_MODEL: str = "llama3.1:8b"
     EMBEDDING_MODEL: str = "nomic-embed-text"
     VECTOR_DIMENSION: int = 768  # nomic-embed-text outputs 768-dimensional vectors
+
+    # How a question is answered. "agent" checks its own search and can search
+    # again; "direct" searches once with the question. evals/ compares them.
+    RAG_STRATEGY: Literal["agent", "direct"] = "agent"
+    ANSWER_PROMPT: Literal["v1", "v2"] = "v1"
+    MAX_HISTORY_TURNS: int = 3
+
+    # USD per million tokens, to report what a question costs. Local models are free.
+    LLM_INPUT_PRICE_PER_M: float = 0.0
+    LLM_OUTPUT_PRICE_PER_M: float = 0.0
+    EMBEDDING_PRICE_PER_M: float = 0.0
 
     # AWS Settings
     S3_BUCKET_NAME: str = ""
@@ -88,4 +98,4 @@ class Settings(BaseSettings):
         return self.DEMO_MAX_UPLOAD_BYTES if self.DEMO_MODE else self.MAX_UPLOAD_SIZE_BYTES
 
 
-settings = Settings()
+settings = Settings()  # type: ignore[call-arg]  # Values come from the environment

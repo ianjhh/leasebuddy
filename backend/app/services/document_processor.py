@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+from typing import Any
 
 import fitz  # PyMuPDF
 
@@ -18,7 +19,7 @@ class DocumentError(Exception):
     """A problem with the uploaded file itself. The message is shown to the user."""
 
 
-def _extract_pdf_pages(file_bytes: bytes, max_pages: int | None) -> list[dict]:
+def _extract_pdf_pages(file_bytes: bytes, max_pages: int | None) -> list[dict[str, Any]]:
     """Synchronous PDF text extraction — runs in a thread pool."""
     try:
         pdf_document = fitz.open(stream=file_bytes, filetype="pdf")
@@ -48,7 +49,7 @@ def _extract_pdf_pages(file_bytes: bytes, max_pages: int | None) -> list[dict]:
 
 async def process_document(
     file_bytes: bytes, filename: str, max_pages: int | None = None
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     """
     Extracts a PDF's text page by page, without AWS.
     Returns a list of dicts, one per page: [{"page_num": 1, "text": "..."}, ...]
