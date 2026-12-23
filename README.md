@@ -23,7 +23,7 @@ The demo has a sample lease, so there is nothing to upload. Its server sleeps wh
 
 ## How well it works
 
-75 hand-written questions on 6 synthetic leases and 5 real contracts, 15 of which the document doesn't answer. Llama 3.1 8B, three ways of answering:
+75 questions, worded the way people ask, on 6 synthetic leases and 5 real contracts, 15 of which the document doesn't answer. Llama 3.1 8B, three ways of answering:
 
 | | Agent, first prompt | One search, first prompt | **One search, new prompt** |
 | --- | --- | --- | --- |

@@ -6,7 +6,7 @@ Results: [../results/REPORT.md](../results/REPORT.md)
 
 | Set | Questions | What it is |
 |---|---|---|
-| `varied` | 75 | Written by hand, the way people ask: "my dog is 60 pounds, is that going to be a problem?". 50 on the synthetic leases and 25 on real contracts. 9 need a calculation, 7 are follow-ups that only make sense in their conversation, and 15 have no answer in the document. |
+| `varied` | 75 | Worded the way people ask: "my dog is 60 pounds, is that going to be a problem?". 50 on the synthetic leases and 25 on real contracts. 9 need a calculation, 7 are follow-ups that only make sense in their conversation, and 15 have no answer in the document. |
 | `templates` | 222 | The same 37 questions on each of the 6 synthetic leases. Used to compare search methods, where many similar cases are useful. |
 
 The synthetic leases come from `build_leases.py`, which records every fact it
@@ -87,8 +87,8 @@ that the alternatives are worse.
   Only their ratio says something.
 - 75 questions give wide margins: at 85% correct, the 95% interval is about ±8
   points. Small differences between two ways of answering mean nothing here.
-- The person who built the app wrote the questions, with help from an AI
-  assistant. Real users will ask things that we didn't think of.
+- The varied questions were written with an AI assistant that also worked on the
+  app, not collected from users. Real users will ask things that nobody thought of.
 - The leases are synthetic and the contracts are not leases. There is no labelled
   set of real residential leases here, and scanned pages aren't tested.
 - The text comparison can miss a right answer in unusual words, or accept a wrong

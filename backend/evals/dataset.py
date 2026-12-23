@@ -1,7 +1,7 @@
 """The documents and questions that the evals run on.
 
 Two sets of questions:
-  varied     75 hand-written questions, worded the way people ask, on the
+  varied     75 questions, worded the way people ask, on the
              synthetic leases and on five real contracts
   templates  222 generated questions, the same 37 on each synthetic lease
 """
