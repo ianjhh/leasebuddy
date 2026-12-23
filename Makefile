@@ -24,6 +24,9 @@ logs:
 db-shell:
 	$(COMPOSE) exec postgres psql -U postgres -d leasebuddy
 
+# What CI runs. Uses a database of its own, next to the one from `make services`.
 test:
-	cd backend && poetry run ruff check . ../lambdas && poetry run mypy . && poetry run pytest tests/
+	-$(COMPOSE) exec postgres createdb -U postgres leasebuddy_test
+	cd backend && poetry run ruff check . ../lambdas && poetry run mypy . && \
+		DATABASE_URL=postgresql://postgres:postgres@localhost:5432/leasebuddy_test REDIS_URL= poetry run pytest
 	cd frontend && bun run lint && bun x next typegen && bun x tsc --noEmit

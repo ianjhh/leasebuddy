@@ -2,209 +2,136 @@
 
 # LeaseBuddy
 
-**Ask questions about your lease and get answers with page citations, powered by a self-correcting RAG agent that runs on local LLMs**
+**Ask questions about a lease and get answers with the page they come from.**
 
+### [Try the live demo](https://ianhusin.com/#leasebuddy)
+
+[![CI](https://github.com/ianjhh/leasebuddy/actions/workflows/ci.yml/badge.svg)](https://github.com/ianjhh/leasebuddy/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql&logoColor=white)
-![LangGraph](https://img.shields.io/badge/LangGraph-agent-1C3C3C)
-![AWS](https://img.shields.io/badge/AWS-Lambda%20%7C%20Step%20Functions-FF9900?logo=amazonwebservices&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+
+<img src="assets/screenshot.jpg" width="760" alt="The chat answers that a 60 pound dog is a problem, because the lease allows 35 pounds on page 7. Asked about a swimming pool, it says that it cannot find this in the lease.">
 
 </div>
 
-## About
+Leases are long and written for lawyers. LeaseBuddy lets a tenant upload one and ask "my dog is 60 pounds, is that a problem?". The answer comes only from the document, names the page, and is "I cannot find this in the lease" when the lease doesn't say.
 
-Leases are long, dense and easy to misread. LeaseBuddy lets a tenant upload their lease and ask plain-English questions such as "Can I break the lease early?" or "Are pets allowed?". Answers come only from the document, cite the page they came from, and it says "I cannot find this in the lease" instead of guessing.
+The demo has a sample lease, so there is nothing to upload. Its server sleeps when nobody uses it, and then takes about a minute to start.
 
-Uploads are processed asynchronously by an AWS pipeline (S3, Step Functions and Lambda), questions are answered by a LangGraph agent over hybrid vector and keyword search in PostgreSQL, and the answer streams to the browser token by token. The models run locally through Ollama.
+## How well it works
 
-## Features
+<!-- results -->
 
-- **Upload a lease** as a PDF or image (up to 20 MB). Scanned documents go through Textract OCR in the processing pipeline.
-- **Ask questions in a chat** and watch the answer stream in live over a WebSocket.
-- **Page citations** on every answer, with the supporting passages.
-- **Honest refusals**: questions the lease doesn't answer get "I cannot find this in the lease."
-- **Rate limiting** per client IP (sliding window in Redis).
-
-## Evaluation
-
-Every number comes from the evaluation suite in [`backend/evals`](backend/evals), run on 6 synthetic leases (96 pages) with 222 questions that have recorded answers, pages and clauses. Full report: [`backend/results/METRICS.md`](backend/results/METRICS.md).
-
-| Metric | Result |
-| --- | --- |
-| Retrieval: correct clause in the top 5 (hybrid search) | **100%** (198/198) |
-| Retrieval: correct clause ranked first (hybrid vs vector only) | **86.4%** vs 81.8% |
-| Answer accuracy, given the right context | **89.9%** (178/198) |
-| Answer accuracy, end to end through the agent | **77.8%** (35/45) |
-| Correct refusals on unanswerable questions | **100%** (24/24) |
-| Answer faithfulness to the context (LLM judge) | **96.8%** (215/222) |
-
-The questions are split into lookups, multi-hop questions that combine two clauses, adversarial questions with a confusable clause nearby (pet rent vs pet deposit, late fee vs NSF fee), and unanswerable ones.
-
-## Tech stack
-
-| Layer | Technologies |
-| --- | --- |
-| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
-| Backend | FastAPI, WebSockets, SQLAlchemy 2 (async), Alembic |
-| AI / RAG | LangGraph, LlamaIndex, Ollama (Llama 3.1 8B, nomic-embed-text) |
-| Data | PostgreSQL with pgvector (HNSW index) and full-text search, Redis |
-| Document processing | AWS S3, Step Functions, Lambda (container images), Textract |
-| Tooling | Poetry, Bun, Docker Compose, LocalStack, GitHub Actions |
-
-## Architecture
-
-**Asking a question**
+## How it works
 
 ```mermaid
 flowchart LR
-    UI["Next.js chat"] <-->|"WebSocket<br/>streamed tokens"| API["FastAPI"]
-    API --> Agent["LangGraph agent"]
-    Agent -->|"hybrid search"| PG[("PostgreSQL<br/>pgvector + full-text")]
-    Agent --> LLM["Ollama<br/>Llama 3.1 8B"]
-    API --> Redis[("Redis<br/>rate limiting")]
+    UI["Next.js chat"] <-->|"WebSocket,<br/>streamed tokens"| API["FastAPI"]
+    API --> F["Rewrite follow-ups<br/>as full questions"] --> S["Find passages:<br/>agent or single search"] --> G["Answer with<br/>page numbers"]
+    S <--> PG[("PostgreSQL<br/>pgvector + full text")]
+    G --> T["Trace: time, tokens,<br/>cost, rating"]
 ```
 
-**Processing an upload**
+- **Hybrid search.** One SQL query ranks a lease's passages by meaning (pgvector) and by words (full-text search) and merges both rankings with Reciprocal Rank Fusion. There is no approximate vector index on purpose: every search is limited to one lease, where comparing with every passage is exact and takes milliseconds.
+- **Two ways to find passages.** The LangGraph agent picks keywords, judges the result and searches once more if it isn't relevant. The direct way searches once with the question itself. `RAG_STRATEGY` chooses, and the evaluation compares them.
+- **Follow-up questions.** "And if my check bounces?" is rewritten with the last three turns before searching.
+- **Tracing.** Every question records its model calls, tokens, cost and time, never its text. Each answer shows them, `/api/stats` sums them up, and visitors can rate answers.
+- **One interface for the models.** Ollama on your own machine, or any OpenAI-compatible API. The live demo uses Gemini 3.1 Flash-Lite.
 
-```mermaid
-flowchart LR
-    Upload["POST /api/leases<br/>202 Accepted"] --> S3[("S3")]
-    Upload --> SF["Step Functions"]
-    SF --> C["Classify<br/>Lambda"] --> E["Extract text<br/>Lambda + Textract"] --> CE["Chunk & embed<br/>Lambda"] --> PG[("PostgreSQL")]
-```
+**Documents** are processed in one of two ways:
 
-**The agent** analyzes the question, retrieves context, and checks that the context is relevant before answering. If it isn't, it rewrites the search keywords and retrieves once more instead of answering from the wrong clause.
+| | Where | Reads scans | Used by |
+| --- | --- | --- | --- |
+| `DEMO_MODE=true` | inside the API | no | the live demo and local development |
+| `DEMO_MODE=false` | AWS: S3 → Step Functions → Lambda → Textract | yes | nothing at the moment |
 
-```mermaid
-flowchart LR
-    A["Analyze query"] --> R["Retrieve context"] --> C{"Relevant?"}
-    C -->|no| W["Rewrite query"] --> R
-    C -->|yes| G["Generate answer"] --> F["Format citations"]
-```
+The AWS pipeline is defined in [`infra/aws/template.yaml`](infra/aws/template.yaml). A test follows its state machine through the real handlers and a real PostgreSQL, with stand-ins for S3 and Textract. It has not been deployed to an AWS account since it was rewritten.
 
-## Technical highlights
+## Limits
 
-- **Hybrid search with Reciprocal Rank Fusion.** One SQL query runs pgvector cosine search and Postgres full-text search, then merges the two rankings with RRF (k = 60). In the evaluation it ranks the right clause first more often than vector search alone (86.4% vs 81.8%), while keyword search alone manages only 21.2%.
-- **An agent that checks its own retrieval.** Before generating, the LangGraph agent asks the LLM whether the retrieved passages answer the question, and reformulates the search if they don't. 23 of 60 end-to-end questions needed that second pass.
-- **Asynchronous, serverless ingestion.** Uploads return 202 right away. S3 and Step Functions drive container-image Lambdas that classify the document, extract text (OCR through Textract for scans), then chunk and embed it into pgvector, while the frontend polls for the status.
-- **Real token streaming.** Answers stream from Ollama to the browser over a WebSocket as they are generated, with citations sent once the answer is complete.
-- **Measured, not claimed.** The evaluation suite scores retrieval, answers, refusals and citations against ground truth, and also checks infrastructure claims such as the index, rate limit and upload limits against a running API.
+- It is not legal advice, and it can be wrong. Check the page it names.
+- Questions about the whole document, such as "is anything unusual in this lease?", don't work well, because it reads only the five best passages.
+- The demo keeps its rate limits in memory, so they start over when the server restarts.
+- There are no user accounts. Whoever has the link to an uploaded lease can ask about it until it is deleted, after an hour at most.
 
-## Getting started
+## Run it yourself
 
-### Prerequisites
-
-- Docker and Docker Compose
-- [Ollama](https://ollama.com) for local model inference
-- Python 3.11+ with [Poetry](https://python-poetry.org)
-- [Bun](https://bun.sh) (or Node.js 20+)
-
-### Setup
+With Docker, everything runs locally and nothing leaves your machine:
 
 ```bash
 git clone https://github.com/ianjhh/leasebuddy.git
 cd leasebuddy
-cp .env.example .env                  # then set API_SECRET_KEY
-
-make start_docker                     # PostgreSQL, Redis, Ollama and LocalStack
-
-ollama pull llama3.1:8b               # or the model you set as LLM_MODEL
-ollama pull nomic-embed-text
+make up        # http://localhost:3000
+make models    # downloads Llama 3.1 8B and nomic-embed-text, about 5 GB
 ```
 
-Start the API (tables are created on startup; run the migrations to add the HNSW index to an existing database):
+To work on the code, start only the services and run the rest yourself. This needs Python 3.11 with [Poetry](https://python-poetry.org), and [Bun](https://bun.sh).
 
 ```bash
-cd backend
-poetry install
-poetry run alembic upgrade head
-poetry run uvicorn app.main:app --reload
+cp .env.example .env
+make services models
+
+cd backend && poetry install
+poetry run uvicorn app.main:app --reload     # also creates and updates the tables
+
+cd frontend && bun install && bun dev        # in a second terminal
 ```
 
-Start the frontend in a second terminal:
+`make test` runs what CI runs: linting, type checks and tests. The tests need the database from `make services`.
 
-```bash
-cd frontend
-bun install
-bun dev
-```
+### Deploying
 
-Then open [http://localhost:3000](http://localhost:3000). The API documentation is at [http://localhost:8000/docs](http://localhost:8000/docs).
+<details>
+<summary><b>The demo, on Render and Neon (free)</b></summary>
 
-### Public demo
-
-`DEMO_MODE=true` runs LeaseBuddy as a public demo on small, inexpensive hosting. Visitors upload a PDF, or open a bundled sample lease, and get live answers from the same agent, search and prompts. Two parts differ from the setup above:
-
-- **Models:** `MODEL_PROVIDER=hosted` calls an OpenAI-compatible API, such as Gemini, instead of Ollama.
-- **Processing:** PDFs are read, chunked and embedded inside the API instead of on AWS. Scans need Textract, so the demo turns them away.
-
-The evaluation numbers above were measured with the local models. They don't describe the hosted ones until the suite is run with `MODEL_PROVIDER=hosted`.
-
-Uploads are deleted after an hour, or sooner with the Delete button. Uploads and questions are limited per visitor and per day; the `DEMO_*` settings in [`backend/app/config.py`](backend/app/config.py) hold the limits. They are counted in memory and start over when the API restarts, so also set a spending cap with the model provider.
-
-To deploy it on [Render](https://render.com) with [`render.yaml`](render.yaml):
-
-1. Create a free [Neon](https://neon.com) Postgres project in AWS US West 2 (Oregon), the region in `render.yaml`, and copy its connection string with **Connection pooling** turned off.
+1. Create a free [Neon](https://neon.com) project in AWS US West 2 (Oregon), the region in [`render.yaml`](render.yaml), and copy its connection string with **Connection pooling** turned off.
 2. Create a Gemini API key. Google may use free-tier content to improve its products, so use a key with billing enabled if visitors might upload real leases.
 3. In Render, choose **New > Blueprint**, pick this repository, and enter both values when asked.
-4. Check the two URLs Render assigns. If either differs from the one in `render.yaml`, update it there and push.
+4. Check the two URLs that Render assigns. If either differs from the one in `render.yaml`, update it there and push.
 
-To serve the frontend from a folder of another site instead, build it as static files and copy `frontend/out` there. The site's origin must be listed in `CORS_ORIGINS`.
+Uploads and questions are limited per visitor and per day by the `DEMO_*` settings in [`config.py`](backend/app/config.py). Set a spending cap with the model provider too.
+
+To serve the frontend from a folder of another site, build it as static files and copy `frontend/out` there. Add the site to `CORS_ORIGINS`.
 
 ```bash
 cd frontend
 BASE_PATH=/leasebuddy NEXT_PUBLIC_API_URL=https://leasebuddy-api.onrender.com/api bun run build:static
 ```
 
-### Useful commands
+</details>
 
-| Command | Description |
-| --- | --- |
-| `make start_docker` / `make stop_docker` | Start or stop the local services |
-| `make logs` | Follow the service logs |
-| `make db-shell` | Open a psql shell |
-| `make backend-shell` | Open a shell in the backend container |
+<details>
+<summary><b>The document pipeline, on AWS</b></summary>
 
-## Testing and evaluation
+This needs the [SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html), Docker, and a database that Lambda can reach. AWS charges for Textract and the other services.
 
 ```bash
-cd backend
-poetry run pytest tests/ -v           # unit, golden QA and demo tests (needs PostgreSQL)
-poetry run ruff check .               # linting
-poetry run mypy .                     # type checking
-
-poetry run python -m evals.report     # rebuild results/METRICS.md from the latest runs
+sam build --template infra/aws/template.yaml
+sam deploy --guided --capabilities CAPABILITY_IAM
 ```
 
-`backend/evals/run_all.sh` starts PostgreSQL and Redis, ingests the synthetic corpus, and runs the retrieval, end-to-end and infrastructure evaluations. GitHub Actions lints, type-checks and tests the backend and frontend on every push and pull request.
+Put the two outputs in the API's `S3_BUCKET_NAME` and `STEP_FUNCTION_ARN`, attach the policy to its AWS user or role, and set `DEMO_MODE=false`.
 
-## Project structure
+</details>
+
+## Where things are
 
 ```
-leasebuddy/
-├── backend/
-│   ├── app/
-│   │   ├── api/            # routes (upload, chat WebSocket, health) and middleware
-│   │   ├── rag/            # LangGraph agent, hybrid retriever, indexer, prompts
-│   │   ├── models/         # SQLAlchemy models (leases, chunks with embeddings)
-│   │   ├── services/       # document processing, chat service
-│   │   └── main.py         # FastAPI app
-│   ├── alembic/            # database migrations
-│   ├── evals/              # evaluation suite, dataset and sample lease generators
-│   ├── results/            # evaluation results and METRICS.md
-│   └── tests/              # unit and integration tests, golden QA set
-├── frontend/               # Next.js app: upload page and chat
-├── lambdas/                # classify, extract and chunk_embed Lambdas
-├── infra/
-│   ├── aws/                # Step Functions, S3 event and IAM definitions
-│   ├── aws_deployment/     # deployment script
-│   └── docker/             # docker-compose for local services
-├── render.yaml             # public demo on Render
-└── Makefile
+backend/app/rag/             the agent, search, prompts and model client
+backend/app/observability/   tracing, cost and statistics
+backend/app/api/             routes: upload, chat, feedback
+backend/evals/               the questions, and the scripts that score the answers
+backend/results/             the latest evaluation results
+backend/tests/               unit tests, and integration tests on PostgreSQL
+frontend/src/                the upload page and the chat
+lambdas/  infra/             the AWS pipeline and Docker Compose
 ```
 
-## Author
+## Licence
 
-Built by [@ianjhh](https://github.com/ianjhh) · [Portfolio](https://ian-joseph.netlify.app/)
+[MIT](LICENSE). The contracts in the evaluation set are from [CUAD](https://github.com/TheAtticusProject/cuad), under CC BY 4.0.
+
+Built by [Ian Joseph Husin](https://ianhusin.com), with an AI coding assistant.
