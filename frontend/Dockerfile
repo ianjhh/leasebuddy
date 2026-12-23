@@ -1,7 +1,10 @@
 # frontend/Dockerfile
 
 # --- STAGE 1: Install & Build ---
-FROM oven/bun:1.3.14 AS builder
+# Bun installs the packages, but Next.js builds with Node: in the Bun image, which
+# has no Node, the build crashes
+FROM node:22-slim AS builder
+RUN npm install --global bun@1.3.14
 
 WORKDIR /app
 

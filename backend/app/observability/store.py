@@ -85,7 +85,7 @@ async def get_stats() -> dict[str, Any]:
         "model": settings.LLM_MODEL,
         "strategy": settings.RAG_STRATEGY,
         **{
-            key: round(float(value), 6) if value is not None else None
+            key: value if value is None or isinstance(value, int) else round(float(value), 6)
             for key, value in row._mapping.items()
         },
     }
