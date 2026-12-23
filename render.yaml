@@ -19,8 +19,6 @@ services:
         sync: false
       - key: HOSTED_API_KEY # Gemini API key
         sync: false
-      - key: API_SECRET_KEY
-        generateValue: true
       - key: DEMO_MODE
         value: "true"
       - key: ENVIRONMENT
@@ -33,6 +31,13 @@ services:
         value: minimal
       - key: EMBEDDING_MODEL
         value: gemini-embedding-001
+      # List prices in USD per million tokens, to report what each question costs
+      - key: LLM_INPUT_PRICE_PER_M
+        value: "0.25"
+      - key: LLM_OUTPUT_PRICE_PER_M
+        value: "1.50"
+      - key: EMBEDDING_PRICE_PER_M
+        value: "0.15"
       - key: CLIENT_IP_HEADER
         value: CF-Connecting-IP
       - key: CORS_ORIGINS

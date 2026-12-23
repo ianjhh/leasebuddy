@@ -21,33 +21,25 @@ services:
       - "6379:6379"
 
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.12.0
     ports:
       - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
 
-  localstack:
-    image: localstack/localstack
-    ports:
-      - "4566:4566"
-    environment:
-      - SERVICES=s3,lambda,stepfunctions,iam
-      - DEBUG=1
-    volumes:
-      - "/var/run/docker.sock:/var/run/docker.sock"
-
+  # The API processes PDFs itself here (DEMO_MODE), so no AWS account is needed.
   backend:
-    build: 
+    build:
       context: ../../backend
     ports:
       - "8000:8000"
     environment:
-      - DB_HOST=postgres
-      - DB_NAME=leasebuddy
-      - REDIS_HOST=redis
-      - OLLAMA_HOST=http://ollama:11434
-      - AWS_ENDPOINT_URL=http://localstack:4566
+      DATABASE_URL: postgresql+asyncpg://postgres:${DB_PASSWORD:-postgres}@postgres:5432/leasebuddy
+      REDIS_URL: redis://redis:6379/0
+      DEMO_MODE: "true"
+      OLLAMA_BASE_URL: http://ollama:11434
+      LLM_MODEL: ${LLM_MODEL:-llama3.1:8b}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
     depends_on:
       postgres:
         condition: service_healthy
@@ -57,10 +49,10 @@ services:
   frontend:
     build:
       context: ../../frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000/api
     ports:
       - "3000:3000"
-    environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:8000/api
     depends_on:
       - backend
 

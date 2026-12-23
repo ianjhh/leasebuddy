@@ -1,23 +1,29 @@
-# Makefile
+COMPOSE = docker compose -f infra/docker/docker-compose.yml
 
-.PHONY: start_docker stop_docker logs backend-shell db-shell
+.PHONY: up services models down logs db-shell test
 
-# Start all Docker services in the background (-d means detached)
-start_docker:
-	docker-compose -f infra/docker/docker-compose.yml up -d
+# Run everything in Docker: http://localhost:3000
+up:
+	$(COMPOSE) up -d --build
 
-# Stop all Docker services
-stop_docker:
-	docker-compose -f infra/docker/docker-compose.yml down
+# Run only PostgreSQL, Redis and Ollama, to develop the API and frontend outside Docker
+services:
+	$(COMPOSE) up -d postgres redis ollama
 
-# View logs from all services
+# Download the local models into the Ollama container
+models:
+	$(COMPOSE) exec ollama ollama pull llama3.1:8b
+	$(COMPOSE) exec ollama ollama pull nomic-embed-text
+
+down:
+	$(COMPOSE) down
+
 logs:
-	docker-compose -f infra/docker/docker-compose.yml logs -f
+	$(COMPOSE) logs -f
 
-# Open a terminal inside the running backend container
-backend-shell:
-	docker-compose -f infra/docker/docker-compose.yml exec backend bash
-
-# Open a database connection in the terminal
 db-shell:
-	docker-compose -f infra/docker/docker-compose.yml exec postgres psql -U postgres -d leasebuddy
+	$(COMPOSE) exec postgres psql -U postgres -d leasebuddy
+
+test:
+	cd backend && poetry run ruff check . ../lambdas && poetry run mypy . && poetry run pytest tests/
+	cd frontend && bun run lint && bun x next typegen && bun x tsc --noEmit
