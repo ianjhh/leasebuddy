@@ -1,0 +1,161 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: LeaseBuddy document pipeline - S3, Step Functions, Lambda and Textract
+
+# Deploy from the repository root:
+#   sam build --template infra/aws/template.yaml
+#   sam deploy --guided --capabilities CAPABILITY_IAM
+
+Parameters:
+  DatabaseUrl:
+    Type: String
+    NoEcho: true
+    Description: postgresql://user:password@host/database, reachable from Lambda
+  ModelProvider:
+    Type: String
+    Default: hosted
+    AllowedValues: [hosted, ollama]
+  EmbeddingModel:
+    Type: String
+    Default: gemini-embedding-001
+    Description: Must be the model the API uses
+  HostedBaseUrl:
+    Type: String
+    Default: https://generativelanguage.googleapis.com/v1beta/openai
+  HostedApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+  OllamaBaseUrl:
+    Type: String
+    Default: ""
+    Description: Only for ModelProvider=ollama. Must be reachable from Lambda.
+
+Globals:
+  Function:
+    Architectures: [x86_64]
+    MemorySize: 1024
+    Timeout: 60
+    Environment:
+      Variables:
+        DATABASE_URL: !Ref DatabaseUrl
+        MODEL_PROVIDER: !Ref ModelProvider
+        EMBEDDING_MODEL: !Ref EmbeddingModel
+        HOSTED_BASE_URL: !Ref HostedBaseUrl
+        HOSTED_API_KEY: !Ref HostedApiKey
+        OLLAMA_BASE_URL: !Ref OllamaBaseUrl
+
+Resources:
+  UploadBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: delete-uploads
+            Status: Enabled
+            ExpirationInDays: 30
+
+  ClassifyFunction:
+    Type: AWS::Serverless::Function
+    Metadata: &image
+      Dockerfile: Dockerfile
+      DockerContext: ../../lambdas
+      DockerTag: pipeline
+    Properties:
+      PackageType: Image
+      ImageConfig:
+        Command: [handlers.classify.handler]
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref UploadBucket
+
+  ExtractFunction:
+    Type: AWS::Serverless::Function
+    Metadata: *image
+    Properties:
+      PackageType: Image
+      ImageConfig:
+        Command: [handlers.extract.handler]
+      Timeout: 300
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref UploadBucket
+        # Textract has no resource-level permissions for these actions
+        - Statement:
+            - Effect: Allow
+              Action:
+                - textract:StartDocumentTextDetection
+                - textract:GetDocumentTextDetection
+              Resource: "*"
+
+  ChunkEmbedFunction:
+    Type: AWS::Serverless::Function
+    Metadata: *image
+    Properties:
+      PackageType: Image
+      ImageConfig:
+        Command: [handlers.chunk_embed.handler]
+      Timeout: 300
+
+  MarkFailedFunction:
+    Type: AWS::Serverless::Function
+    Metadata: *image
+    Properties:
+      PackageType: Image
+      ImageConfig:
+        Command: [handlers.mark_failed.handler]
+
+  Pipeline:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      DefinitionUri: pipeline.asl.json
+      DefinitionSubstitutions:
+        ClassifyFunctionArn: !GetAtt ClassifyFunction.Arn
+        ExtractFunctionArn: !GetAtt ExtractFunction.Arn
+        ChunkEmbedFunctionArn: !GetAtt ChunkEmbedFunction.Arn
+        MarkFailedFunctionArn: !GetAtt MarkFailedFunction.Arn
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref ClassifyFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref ExtractFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref ChunkEmbedFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref MarkFailedFunction
+
+  # What the API needs: attach it to the user or role the API runs as
+  ApiPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: [s3:PutObject, s3:DeleteObject]
+            Resource: !Sub "${UploadBucket.Arn}/uploads/*"
+          - Effect: Allow
+            Action: states:StartExecution
+            Resource: !Ref Pipeline
+
+Outputs:
+  BucketName:
+    Description: S3_BUCKET_NAME for the API
+    Value: !Ref UploadBucket
+  PipelineArn:
+    Description: STEP_FUNCTION_ARN for the API
+    Value: !Ref Pipeline
+  ApiPolicyArn:
+    Description: Policy to attach to the API's user or role
+    Value: !Ref ApiPolicy

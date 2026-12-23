@@ -1,0 +1,36 @@
+{
+  "Comment": "Turns an uploaded lease into searchable passages",
+  "StartAt": "Classify",
+  "States": {
+    "Classify": {
+      "Type": "Task",
+      "Resource": "${ClassifyFunctionArn}",
+      "Retry": [{ "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "ClientError"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "MarkFailed" }],
+      "Next": "Extract"
+    },
+    "Extract": {
+      "Type": "Task",
+      "Resource": "${ExtractFunctionArn}",
+      "Retry": [{ "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "ClientError", "OperationalError"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "MarkFailed" }],
+      "Next": "ChunkAndEmbed"
+    },
+    "ChunkAndEmbed": {
+      "Type": "Task",
+      "Resource": "${ChunkEmbedFunctionArn}",
+      "Retry": [{ "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "HTTPStatusError", "ConnectError", "ReadTimeout", "OperationalError"], "IntervalSeconds": 5, "MaxAttempts": 3, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "MarkFailed" }],
+      "End": true
+    },
+    "MarkFailed": {
+      "Type": "Task",
+      "Resource": "${MarkFailedFunctionArn}",
+      "Next": "Failed"
+    },
+    "Failed": {
+      "Type": "Fail",
+      "Cause": "A processing step failed. See the execution history for the error."
+    }
+  }
+}
