@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { WebSocketMessage } from "@/lib/types";
+import { Turn, WebSocketMessage } from "@/lib/types";
 
 const WS_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api")
   .replace(/^http/, "ws")
@@ -25,10 +25,10 @@ export function useWebSocket(leaseId: string | null) {
     messageHandlerRef.current = handler;
   }, []);
 
-  const sendMessage = useCallback((query: string) => {
+  const sendMessage = useCallback((query: string, history: Turn[]) => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       awaitingReplyRef.current = true;
-      wsRef.current.send(JSON.stringify({ type: "query", content: query }));
+      wsRef.current.send(JSON.stringify({ type: "query", content: query, history }));
     } else {
       console.error("WebSocket is not connected");
     }

@@ -20,18 +20,34 @@ export interface Citation {
   snippet: string;
 }
 
+// What the server measured while answering
+export interface AnswerTrace {
+  id: string;
+  total_ms: number;
+  model_calls: number;
+  cost_usd: number;
+}
+
+// An earlier question and its answer, sent along so that follow-ups make sense
+export interface Turn {
+  question: string;
+  answer: string;
+}
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   citations?: Citation[];
+  trace?: AnswerTrace;
+  isError?: boolean;
   createdAt: string;
 }
 
 export type WebSocketMessage = 
   | { type: "token"; content: string }
   | { type: "citations"; data: Citation[] }
-  | { type: "done" }
+  | { type: "done"; trace: AnswerTrace }
   | { type: "error"; message: string };
 
 export interface UploadResponse {
