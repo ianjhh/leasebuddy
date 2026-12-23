@@ -189,6 +189,14 @@ def is_refusal(answer: str) -> bool:
     return REFUSAL.rstrip(".").lower() in answer.lower()
 
 
+def cited_pages(answer: str) -> set[int]:
+    """The numbers in "(Page 4)", "Pages 2, 3 and 14" and the like."""
+    pages: set[int] = set()
+    for group in re.findall(r"\bpages?\s+(\d+(?:\s*(?:,|and|&)\s*(?:page\s+)?\d+)*)", answer, re.IGNORECASE):
+        pages.update(int(number) for number in re.findall(r"\d+", group))
+    return pages
+
+
 def cited_chunks(answer: str, chunks: list[ChunkResult]) -> list[ChunkResult]:
     """The passages behind an answer: those on the pages it cites.
 
@@ -197,7 +205,5 @@ def cited_chunks(answer: str, chunks: list[ChunkResult]) -> list[ChunkResult]:
     """
     if is_refusal(answer):
         return []
-    pages: set[int] = set()
-    for group in re.findall(r"\bpages?\s+(\d+(?:\s*(?:,|and|&)\s*(?:page\s+)?\d+)*)", answer, re.IGNORECASE):
-        pages.update(int(number) for number in re.findall(r"\d+", group))
+    pages = cited_pages(answer)
     return [c for c in chunks if c.page in pages] or chunks

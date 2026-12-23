@@ -55,7 +55,14 @@ def strip_code_fence(text: str) -> str:
 class HostedModels:
     """Chat and embedding calls to an OpenAI-compatible API."""
 
-    def __init__(self, transport: httpx.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self,
+        transport: httpx.AsyncBaseTransport | None = None,
+        model: str = settings.LLM_MODEL,
+        reasoning_effort: str = settings.HOSTED_REASONING_EFFORT,
+    ) -> None:
+        self._model = model
+        self._reasoning_effort = reasoning_effort
         self._client = httpx.AsyncClient(
             base_url=settings.HOSTED_BASE_URL.rstrip("/"),
             headers={"Authorization": f"Bearer {settings.HOSTED_API_KEY}"},
@@ -63,33 +70,21 @@ class HostedModels:
             transport=transport,
         )
 
-        self._next_slot = 0.0
-
-    async def _wait_for_slot(self) -> None:
-        """Space requests out evenly when the plan allows only so many a minute."""
-        if not settings.HOSTED_REQUESTS_PER_MINUTE:
-            return
-        now = time.monotonic()
-        slot = max(now, self._next_slot)
-        self._next_slot = slot + 60 / settings.HOSTED_REQUESTS_PER_MINUTE
-        await asyncio.sleep(slot - now)
-
     def _chat_payload(self, prompt: str, stream: bool) -> dict[str, Any]:
         payload: dict[str, Any] = {
-            "model": settings.LLM_MODEL,
+            "model": self._model,
             "messages": [{"role": "user", "content": prompt}],
             "stream": stream,
         }
         if stream:
             payload["stream_options"] = {"include_usage": True}
-        if settings.HOSTED_REASONING_EFFORT:
-            payload["reasoning_effort"] = settings.HOSTED_REASONING_EFFORT
+        if self._reasoning_effort:
+            payload["reasoning_effort"] = self._reasoning_effort
         return payload
 
     async def _send(self, path: str, payload: dict[str, Any], stream: bool = False) -> httpx.Response:
         """POST with a short backoff, since free tiers answer 429 and 503 now and then."""
         for attempt in range(1, MAX_ATTEMPTS + 1):
-            await self._wait_for_slot()
             request = self._client.build_request("POST", path, json=payload)
             response = await self._client.send(request, stream=stream)
             if response.is_success:
@@ -164,7 +159,7 @@ else:
     llm = Ollama(
         model=settings.LLM_MODEL,
         base_url=settings.OLLAMA_BASE_URL,
-        request_timeout=120.0,
+        request_timeout=settings.OLLAMA_TIMEOUT_SECONDS,
         context_window=4096,
         additional_kwargs={"num_ctx": 4096},
     )

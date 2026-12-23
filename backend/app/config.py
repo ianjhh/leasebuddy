@@ -33,8 +33,8 @@ class Settings(BaseSettings):
     HOSTED_BASE_URL: str = GEMINI_OPENAI_BASE_URL
     HOSTED_API_KEY: str = ""
     HOSTED_REASONING_EFFORT: str = ""  # e.g. "minimal"; empty leaves the model's default
-    HOSTED_REQUESTS_PER_MINUTE: int = 0  # Spaces calls out for free tiers; 0 means no limit
     OLLAMA_BASE_URL: str = "http://localhost:11434"
+    OLLAMA_TIMEOUT_SECONDS: float = 120.0
     LLM_MODEL: str = "llama3.1:8b"
     EMBEDDING_MODEL: str = "nomic-embed-text"
     VECTOR_DIMENSION: int = 768  # nomic-embed-text outputs 768-dimensional vectors

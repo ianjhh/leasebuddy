@@ -55,17 +55,3 @@ async def test_missing_usage_is_estimated_and_marked(monkeypatch):
 async def test_calls_outside_a_question_are_not_recorded(monkeypatch):
     use_api(monkeypatch, lambda _: httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]}))
     assert await llm.complete("hi", "answer") == "ok"
-
-
-async def test_requests_are_spaced_out_for_free_tiers(monkeypatch):
-    waits = []
-
-    async def sleep(seconds):
-        waits.append(seconds)
-
-    monkeypatch.setattr(settings, "HOSTED_REQUESTS_PER_MINUTE", 15)
-    monkeypatch.setattr(llm.asyncio, "sleep", sleep)
-    use_api(monkeypatch, lambda _: httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]}))
-    for _ in range(3):
-        await llm.complete("hi", "answer")
-    assert waits == pytest.approx([0, 4, 8], abs=0.1)
