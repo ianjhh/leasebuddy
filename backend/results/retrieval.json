@@ -1,0 +1,2516 @@
+{
+ "embedding_model": "nomic-embed-text",
+ "date": "2026-12-23",
+ "records": [
+  {
+   "questions": "varied",
+   "id": "lease-0-1",
+   "question": "my dog is 60 pounds, is that going to be a problem?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-0-2",
+   "question": "What would I be paying every month in total with one cat and my parking spot?",
+   "needed": {
+    "hybrid": 4,
+    "meaning only": 4,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-0-3",
+   "question": "It's the end of the 10th and I still haven't paid. How much extra do I owe on top of rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-0-5",
+   "question": "Can I put the apartment on Airbnb while I'm away for a weekend?",
+   "needed": {
+    "hybrid": null,
+    "meaning only": null,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-0-6",
+   "question": "Which bills does the landlord cover?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-1-1",
+   "question": "How long after I move out until I see my deposit again?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-1-2",
+   "question": "My sister wants to stay with me for a month while she looks for work. Is that OK?",
+   "needed": {
+    "hybrid": 3,
+    "meaning only": 3,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-1-3",
+   "question": "I lost both of my keys. What will that cost me?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 2,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-1-4",
+   "question": "I use both parking spaces. What does that come to over a year?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-1-5",
+   "question": "What does it take to get out of this lease early?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-2-1",
+   "question": "Can the landlord just walk in whenever they feel like it?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-2-2",
+   "question": "What do I pay per month if I stay past the end date without their OK?",
+   "needed": {
+    "hybrid": 3,
+    "meaning only": 3,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-2-3",
+   "question": "My bank sent the payment back. What's the damage?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-2-4",
+   "question": "I got a letter saying I broke a rule. How long do I have to fix things?",
+   "needed": {
+    "hybrid": 3,
+    "meaning only": 3,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-2-5",
+   "question": "There are three of us: me and two friends. Can we all live there?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-2-6",
+   "question": "How much do I need for all the deposits together if I bring one cat?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-2-7",
+   "question": "I'm being deployed next month. Do I have to pay to break the lease?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-3-1",
+   "question": "Is parking free?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-3-2",
+   "question": "What time do I have to turn my music down?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-3-3",
+   "question": "can i paint the bedroom",
+   "needed": {
+    "hybrid": 4,
+    "meaning only": 4,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-3-4",
+   "question": "If I keep two dogs for 12 months, how much pet rent is that altogether?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-3-5",
+   "question": "My guide dog weighs 70 pounds. Do I owe the pet deposit for her?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-3-7",
+   "question": "The smoke alarm died. How quickly do I have to tell them?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-4-1",
+   "question": "When is rent due, and from when does it count as late?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-4-2",
+   "question": "What's the lowest I can set the heating in winter?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-4-3",
+   "question": "Am I allowed to smoke out on my balcony?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-4-4",
+   "question": "The heat went out in the middle of the night. How do I report it?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-4-5",
+   "question": "How long does a normal repair usually take them?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-4-7",
+   "question": "If the fee list at the back disagrees with the lease itself, which one wins?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-5-1",
+   "question": "What costs me more, paying late or a bounced payment?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-5-2",
+   "question": "How much money do I need on day one for the first month and the deposit?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-5-3",
+   "question": "I want to leave when the lease ends. When do I have to tell them?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-5-4",
+   "question": "My car hasn't run in months. Can it stay in my spot?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "lease-5-6",
+   "question": "If something goes to court, which state's rules apply?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "marine-transport-1",
+   "question": "How long does the deal run at first, and what happens after that?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "marine-transport-2",
+   "question": "How much pollution insurance does the owner have to keep?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "marine-transport-3",
+   "question": "Can the charterer let another company use one of the boats?",
+   "needed": {
+    "hybrid": 5,
+    "meaning only": 5,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "marine-transport-4",
+   "question": "How long do they have to pay an invoice?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "fiber-maintenance-1",
+   "question": "How much warning do I have to give to walk away for no reason?",
+   "needed": {
+    "hybrid": null,
+    "meaning only": null,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "fiber-maintenance-2",
+   "question": "What does the service fee add up to in the first year?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "fiber-maintenance-3",
+   "question": "What's the minimum liability cover the provider needs?",
+   "needed": {
+    "hybrid": 5,
+    "meaning only": 5,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "fiber-maintenance-4",
+   "question": "What do we pay for repairs that aren't part of the normal service?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "consulting-1",
+   "question": "After this ends, how long before we can hire one of their people?",
+   "needed": {
+    "hybrid": null,
+    "meaning only": null,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "consulting-2",
+   "question": "What's the most the contractor could ever owe us if the work goes wrong?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "consulting-3",
+   "question": "There's no open work right now. How much notice to end the contract?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "consulting-4",
+   "question": "If we fall out, do we go to court?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "sponsorship-1",
+   "question": "When does the sponsorship run out?",
+   "needed": {
+    "hybrid": 4,
+    "meaning only": 4,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "sponsorship-2",
+   "question": "How much of the sponsorship money is due by the end of 2019?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "sponsorship-3",
+   "question": "How long do they have to approve something I want to print with their logo on it?",
+   "needed": {
+    "hybrid": 5,
+    "meaning only": 5,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "sponsorship-4",
+   "question": "Could they end this just because they think it makes them look bad?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "web-hosting-1",
+   "question": "What cut of the sales goes to HDI?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "web-hosting-2",
+   "question": "The site still isn't up. When can the company walk away for free?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "varied",
+   "id": "web-hosting-3",
+   "question": "Once this is over, how long does HDI have to stay out of the leather business online?",
+   "needed": {
+    "hybrid": 4,
+    "meaning only": 4,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-1",
+   "question": "What is the monthly base rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-2",
+   "question": "When is rent due each month?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-3",
+   "question": "How much is the security deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-4",
+   "question": "How many days does the landlord have to return my security deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-5",
+   "question": "When does the lease expire?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 3,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-6",
+   "question": "How long is the lease term?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-7",
+   "question": "What is the late fee for paying rent late?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-8",
+   "question": "How much notice must the landlord give before entering?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-9",
+   "question": "How many people are allowed to live in the unit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-10",
+   "question": "How much is the pet deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-11",
+   "question": "What is the maximum weight allowed for a pet?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-12",
+   "question": "How much renter's insurance coverage am I required to carry?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-13",
+   "question": "How many parking spaces am I assigned?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-14",
+   "question": "Which state's law governs this lease?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-15",
+   "question": "How many days do I have to cure a default?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-16",
+   "question": "How much notice do I need to give to terminate early?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-17",
+   "question": "Who pays for the internet?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-18",
+   "question": "Who pays for water and trash?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-19",
+   "question": "What is the charge to replace a lost key?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 3,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-20",
+   "question": "When do quiet hours start?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-21",
+   "question": "If rent is still unpaid at the end of the 10th, how much do I owe in total?",
+   "needed": {
+    "hybrid": 4,
+    "meaning only": 4,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-22",
+   "question": "What is my total due at move-in, counting first month's rent and the deposit?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-23",
+   "question": "If I get an approved dog, what is my total monthly payment?",
+   "needed": {
+    "hybrid": 3,
+    "meaning only": 3,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-24",
+   "question": "What is the total early termination fee in dollars?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-25",
+   "question": "If I stay past the expiration date without consent, what is the monthly rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-26",
+   "question": "Can I have a guest stay for a full month without asking the landlord?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-27",
+   "question": "How much is the returned check fee, not the late fee?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-28",
+   "question": "What is the monthly pet rent, as opposed to the pet deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-29",
+   "question": "Besides the one-time late charge, what is the additional daily charge for unpaid rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-30",
+   "question": "Can I list the apartment on Airbnb?",
+   "needed": {
+    "hybrid": 4,
+    "meaning only": 4,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-31",
+   "question": "Do I have to pay a pet deposit for a service animal?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-32",
+   "question": "Can I use the security deposit to pay my last month of rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-0-33",
+   "question": "Can I change the locks myself?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-1",
+   "question": "What is the monthly base rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-2",
+   "question": "When is rent due each month?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-3",
+   "question": "How much is the security deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-4",
+   "question": "How many days does the landlord have to return my security deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-5",
+   "question": "When does the lease expire?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 3,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-6",
+   "question": "How long is the lease term?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-7",
+   "question": "What is the late fee for paying rent late?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-8",
+   "question": "How much notice must the landlord give before entering?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-9",
+   "question": "How many people are allowed to live in the unit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-10",
+   "question": "How much is the pet deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-11",
+   "question": "What is the maximum weight allowed for a pet?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-12",
+   "question": "How much renter's insurance coverage am I required to carry?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-13",
+   "question": "How many parking spaces am I assigned?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-14",
+   "question": "Which state's law governs this lease?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-15",
+   "question": "How many days do I have to cure a default?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-16",
+   "question": "How much notice do I need to give to terminate early?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-17",
+   "question": "Who pays for the internet?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-18",
+   "question": "Who pays for water and trash?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-19",
+   "question": "What is the charge to replace a lost key?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-20",
+   "question": "When do quiet hours start?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-21",
+   "question": "If rent is still unpaid at the end of the 10th, how much do I owe in total?",
+   "needed": {
+    "hybrid": 5,
+    "meaning only": 5,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-22",
+   "question": "What is my total due at move-in, counting first month's rent and the deposit?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-23",
+   "question": "If I get an approved dog, what is my total monthly payment?",
+   "needed": {
+    "hybrid": 3,
+    "meaning only": 3,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-24",
+   "question": "What is the total early termination fee in dollars?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-25",
+   "question": "If I stay past the expiration date without consent, what is the monthly rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-26",
+   "question": "Can I have a guest stay for a full month without asking the landlord?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-27",
+   "question": "How much is the returned check fee, not the late fee?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-28",
+   "question": "What is the monthly pet rent, as opposed to the pet deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-29",
+   "question": "Besides the one-time late charge, what is the additional daily charge for unpaid rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-30",
+   "question": "Can I list the apartment on Airbnb?",
+   "needed": {
+    "hybrid": 3,
+    "meaning only": 3,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-31",
+   "question": "Do I have to pay a pet deposit for a service animal?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-32",
+   "question": "Can I use the security deposit to pay my last month of rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-1-33",
+   "question": "Can I change the locks myself?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-1",
+   "question": "What is the monthly base rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-2",
+   "question": "When is rent due each month?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-3",
+   "question": "How much is the security deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-4",
+   "question": "How many days does the landlord have to return my security deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-5",
+   "question": "When does the lease expire?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 3,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-6",
+   "question": "How long is the lease term?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-7",
+   "question": "What is the late fee for paying rent late?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-8",
+   "question": "How much notice must the landlord give before entering?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-9",
+   "question": "How many people are allowed to live in the unit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-10",
+   "question": "How much is the pet deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-11",
+   "question": "What is the maximum weight allowed for a pet?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-12",
+   "question": "How much renter's insurance coverage am I required to carry?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-13",
+   "question": "How many parking spaces am I assigned?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-14",
+   "question": "Which state's law governs this lease?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-15",
+   "question": "How many days do I have to cure a default?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-16",
+   "question": "How much notice do I need to give to terminate early?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-17",
+   "question": "Who pays for the internet?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-18",
+   "question": "Who pays for water and trash?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-19",
+   "question": "What is the charge to replace a lost key?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-20",
+   "question": "When do quiet hours start?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-21",
+   "question": "If rent is still unpaid at the end of the 6th, how much do I owe in total?",
+   "needed": {
+    "hybrid": 4,
+    "meaning only": 4,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-22",
+   "question": "What is my total due at move-in, counting first month's rent and the deposit?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-23",
+   "question": "If I get an approved dog, what is my total monthly payment?",
+   "needed": {
+    "hybrid": 3,
+    "meaning only": 3,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-24",
+   "question": "What is the total early termination fee in dollars?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-25",
+   "question": "If I stay past the expiration date without consent, what is the monthly rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-26",
+   "question": "Can I have a guest stay for a full month without asking the landlord?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-27",
+   "question": "How much is the returned check fee, not the late fee?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-28",
+   "question": "What is the monthly pet rent, as opposed to the pet deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-29",
+   "question": "Besides the one-time late charge, what is the additional daily charge for unpaid rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-30",
+   "question": "Can I list the apartment on Airbnb?",
+   "needed": {
+    "hybrid": 3,
+    "meaning only": 3,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-31",
+   "question": "Do I have to pay a pet deposit for a service animal?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-32",
+   "question": "Can I use the security deposit to pay my last month of rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-2-33",
+   "question": "Can I change the locks myself?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-1",
+   "question": "What is the monthly base rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-2",
+   "question": "When is rent due each month?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-3",
+   "question": "How much is the security deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-4",
+   "question": "How many days does the landlord have to return my security deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-5",
+   "question": "When does the lease expire?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 3,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-6",
+   "question": "How long is the lease term?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-7",
+   "question": "What is the late fee for paying rent late?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-8",
+   "question": "How much notice must the landlord give before entering?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-9",
+   "question": "How many people are allowed to live in the unit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-10",
+   "question": "How much is the pet deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-11",
+   "question": "What is the maximum weight allowed for a pet?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-12",
+   "question": "How much renter's insurance coverage am I required to carry?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-13",
+   "question": "How many parking spaces am I assigned?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-14",
+   "question": "Which state's law governs this lease?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-15",
+   "question": "How many days do I have to cure a default?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-16",
+   "question": "How much notice do I need to give to terminate early?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-17",
+   "question": "Who pays for the internet?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-18",
+   "question": "Who pays for water and trash?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-19",
+   "question": "What is the charge to replace a lost key?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-20",
+   "question": "When do quiet hours start?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-21",
+   "question": "If rent is still unpaid at the end of the 6th, how much do I owe in total?",
+   "needed": {
+    "hybrid": null,
+    "meaning only": null,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-22",
+   "question": "What is my total due at move-in, counting first month's rent and the deposit?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-23",
+   "question": "If I get an approved dog, what is my total monthly payment?",
+   "needed": {
+    "hybrid": 3,
+    "meaning only": 3,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-24",
+   "question": "What is the total early termination fee in dollars?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-25",
+   "question": "If I stay past the expiration date without consent, what is the monthly rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-26",
+   "question": "Can I have a guest stay for a full month without asking the landlord?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-27",
+   "question": "How much is the returned check fee, not the late fee?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-28",
+   "question": "What is the monthly pet rent, as opposed to the pet deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-29",
+   "question": "Besides the one-time late charge, what is the additional daily charge for unpaid rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-30",
+   "question": "Can I list the apartment on Airbnb?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-31",
+   "question": "Do I have to pay a pet deposit for a service animal?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-32",
+   "question": "Can I use the security deposit to pay my last month of rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-3-33",
+   "question": "Can I change the locks myself?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-1",
+   "question": "What is the monthly base rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-2",
+   "question": "When is rent due each month?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-3",
+   "question": "How much is the security deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-4",
+   "question": "How many days does the landlord have to return my security deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-5",
+   "question": "When does the lease expire?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 3,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-6",
+   "question": "How long is the lease term?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-7",
+   "question": "What is the late fee for paying rent late?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-8",
+   "question": "How much notice must the landlord give before entering?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-9",
+   "question": "How many people are allowed to live in the unit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-10",
+   "question": "How much is the pet deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-11",
+   "question": "What is the maximum weight allowed for a pet?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-12",
+   "question": "How much renter's insurance coverage am I required to carry?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-13",
+   "question": "How many parking spaces am I assigned?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-14",
+   "question": "Which state's law governs this lease?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-15",
+   "question": "How many days do I have to cure a default?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-16",
+   "question": "How much notice do I need to give to terminate early?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-17",
+   "question": "Who pays for the internet?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-18",
+   "question": "Who pays for water and trash?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-19",
+   "question": "What is the charge to replace a lost key?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 2,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-20",
+   "question": "When do quiet hours start?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-21",
+   "question": "If rent is still unpaid at the end of the 8th, how much do I owe in total?",
+   "needed": {
+    "hybrid": 4,
+    "meaning only": 4,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-22",
+   "question": "What is my total due at move-in, counting first month's rent and the deposit?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-23",
+   "question": "If I get an approved dog, what is my total monthly payment?",
+   "needed": {
+    "hybrid": 3,
+    "meaning only": 3,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-24",
+   "question": "What is the total early termination fee in dollars?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-25",
+   "question": "If I stay past the expiration date without consent, what is the monthly rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-26",
+   "question": "Can I have a guest stay for a full month without asking the landlord?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-27",
+   "question": "How much is the returned check fee, not the late fee?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-28",
+   "question": "What is the monthly pet rent, as opposed to the pet deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-29",
+   "question": "Besides the one-time late charge, what is the additional daily charge for unpaid rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-30",
+   "question": "Can I list the apartment on Airbnb?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-31",
+   "question": "Do I have to pay a pet deposit for a service animal?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-32",
+   "question": "Can I use the security deposit to pay my last month of rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-4-33",
+   "question": "Can I change the locks myself?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-1",
+   "question": "What is the monthly base rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-2",
+   "question": "When is rent due each month?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-3",
+   "question": "How much is the security deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-4",
+   "question": "How many days does the landlord have to return my security deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-5",
+   "question": "When does the lease expire?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 3,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-6",
+   "question": "How long is the lease term?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-7",
+   "question": "What is the late fee for paying rent late?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-8",
+   "question": "How much notice must the landlord give before entering?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-9",
+   "question": "How many people are allowed to live in the unit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-10",
+   "question": "How much is the pet deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-11",
+   "question": "What is the maximum weight allowed for a pet?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-12",
+   "question": "How much renter's insurance coverage am I required to carry?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-13",
+   "question": "How many parking spaces am I assigned?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-14",
+   "question": "Which state's law governs this lease?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-15",
+   "question": "How many days do I have to cure a default?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-16",
+   "question": "How much notice do I need to give to terminate early?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-17",
+   "question": "Who pays for the internet?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 2,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-18",
+   "question": "Who pays for water and trash?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-19",
+   "question": "What is the charge to replace a lost key?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-20",
+   "question": "When do quiet hours start?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-21",
+   "question": "If rent is still unpaid at the end of the 6th, how much do I owe in total?",
+   "needed": {
+    "hybrid": 3,
+    "meaning only": 3,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-22",
+   "question": "What is my total due at move-in, counting first month's rent and the deposit?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-23",
+   "question": "If I get an approved dog, what is my total monthly payment?",
+   "needed": {
+    "hybrid": 3,
+    "meaning only": 3,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-24",
+   "question": "What is the total early termination fee in dollars?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-25",
+   "question": "If I stay past the expiration date without consent, what is the monthly rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-26",
+   "question": "Can I have a guest stay for a full month without asking the landlord?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-27",
+   "question": "How much is the returned check fee, not the late fee?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-28",
+   "question": "What is the monthly pet rent, as opposed to the pet deposit?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-29",
+   "question": "Besides the one-time late charge, what is the additional daily charge for unpaid rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-30",
+   "question": "Can I list the apartment on Airbnb?",
+   "needed": {
+    "hybrid": 2,
+    "meaning only": 2,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-31",
+   "question": "Do I have to pay a pet deposit for a service animal?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-32",
+   "question": "Can I use the security deposit to pay my last month of rent?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": null
+   }
+  },
+  {
+   "questions": "templates",
+   "id": "template-5-33",
+   "question": "Can I change the locks myself?",
+   "needed": {
+    "hybrid": 1,
+    "meaning only": 1,
+    "words only": 1
+   }
+  }
+ ]
+}

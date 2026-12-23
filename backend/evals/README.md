@@ -33,6 +33,17 @@ the document it rests on. Tests check that these sentences are really there.
 - **Ways of answering** are compared on the same questions: the agent against a
   single search, and two versions of the answer prompt.
 
+## How the scoring was checked
+
+Every scored answer of the first full run was read, not only the wrong ones.
+That found four mistakes in the answer key, which were corrected for all ways of
+answering alike: one wrong answer had been accepted because it mentioned the right
+number, and five right ones (to three questions) had been rejected. `report.py`
+scores the saved answers again each time, so a correction needs no new run.
+
+The second answer prompt was written before these questions were first run, from
+the mistakes on the generated set.
+
 ## Running it
 
 ```bash
@@ -72,6 +83,8 @@ that the alternatives are worse.
 
 ## What it doesn't show
 
+- The times in the report are from GitHub's servers, which have no graphics card.
+  Only their ratio says something.
 - 75 questions give wide margins: at 85% correct, the 95% interval is about ±8
   points. Small differences between two ways of answering mean nothing here.
 - The person who built the app wrote the questions, with help from an AI

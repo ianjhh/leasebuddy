@@ -213,15 +213,15 @@ def test_visitor_and_daily_limits(client, models, monkeypatch):
 
 def test_a_busy_model_is_explained_and_chat_goes_on(client, models, monkeypatch):
     wait_until_processed(client, SAMPLE)
-    working = models.acomplete
+    working = models.astream_complete
 
     async def busy(_prompt):
         raise ModelBusyError
 
     with client.websocket_connect(f"/ws/chat/{SAMPLE}") as socket:
-        monkeypatch.setattr(models, "acomplete", busy)
+        monkeypatch.setattr(models, "astream_complete", busy)
         assert "try again in a minute" in ask(socket, "What is the rent?")[0]
-        monkeypatch.setattr(models, "acomplete", working)
+        monkeypatch.setattr(models, "astream_complete", working)
         assert ask(socket, "What is the rent?")[0].startswith("Found")
 
 
@@ -261,7 +261,9 @@ def test_a_first_question_spends_no_call_on_the_conversation(client, models):
     assert not any("Rewrite the last question" in p for p in models.prompts)
 
 
-def test_answers_are_measured_and_can_be_rated(client, monkeypatch):
+@pytest.mark.parametrize(("strategy", "model_calls"), [("direct", 1), ("agent", 3)])
+def test_answers_are_measured_and_can_be_rated(client, monkeypatch, strategy, model_calls):
+    monkeypatch.setattr(settings, "RAG_STRATEGY", strategy)
     monkeypatch.setattr(settings, "LLM_INPUT_PRICE_PER_M", 0.25)
     wait_until_processed(client, SAMPLE)
     run_sql("DELETE FROM question_traces")
@@ -270,7 +272,7 @@ def test_answers_are_measured_and_can_be_rated(client, monkeypatch):
         while (message := socket.receive_json())["type"] != "done":
             pass
     trace = message["trace"]
-    assert trace["model_calls"] == 3
+    assert trace["model_calls"] == model_calls
     assert trace["cost_usd"] > 0
 
     rating = {"trace_id": trace["id"], "helpful": True}
@@ -280,7 +282,7 @@ def test_answers_are_measured_and_can_be_rated(client, monkeypatch):
 
     stats = client.get("/api/stats").json()
     assert (stats["questions"], stats["helpful"], stats["failed"]) == (1, 1, 0)
-    assert stats["model_calls_avg"] == 3 and stats["cost_avg_usd"] > 0
+    assert stats["model_calls_avg"] == model_calls and stats["cost_avg_usd"] > 0
 
 
 def test_extracted_text_stays_on_the_server(client):

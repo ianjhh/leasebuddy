@@ -5,7 +5,7 @@ import json
 import pytest
 
 from evals.dataset import DATA, Question, gold_pages, load_documents, load_questions
-from evals.report import write_report
+from evals.report import rescored, write_report
 from evals.scoring import citations_correct, contains, interval, is_correct
 
 DOCUMENTS = load_documents()
@@ -98,6 +98,15 @@ def test_interval():
     low, high = interval(9, 10)
     assert (round(low, 2), round(high, 2)) == (0.60, 0.98)
     assert interval(10, 10)[1] == 1.0
+
+
+def test_the_report_scores_saved_answers_again():
+    run = {"questions": "varied", "records": [
+        {"id": "lease-1-1", "answer": "Within 21 days (Page 4).", "correct": False, "refused": True},
+    ]}
+    assert rescored(run)["records"][0] | {"id": ""} == {
+        "id": "", "answer": "Within 21 days (Page 4).", "correct": True, "refused": False,
+    }
 
 
 def test_report():

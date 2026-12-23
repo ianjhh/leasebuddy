@@ -40,9 +40,10 @@ class Settings(BaseSettings):
     VECTOR_DIMENSION: int = 768  # nomic-embed-text outputs 768-dimensional vectors
 
     # How a question is answered. "agent" checks its own search and can search
-    # again; "direct" searches once with the question. evals/ compares them.
-    RAG_STRATEGY: Literal["agent", "direct"] = "agent"
-    ANSWER_PROMPT: Literal["v1", "v2"] = "v1"
+    # again; "direct" searches once with the question. The defaults are what did
+    # best in results/REPORT.md.
+    RAG_STRATEGY: Literal["agent", "direct"] = "direct"
+    ANSWER_PROMPT: Literal["v1", "v2"] = "v2"
     MAX_HISTORY_TURNS: int = 3
 
     # USD per million tokens, to report what a question costs. Local models are free.

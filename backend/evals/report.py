@@ -6,14 +6,25 @@ Run:  python -m evals.report results/*.json --out results/REPORT.md
 
 import argparse
 import json
+from itertools import combinations
 from pathlib import Path
 from statistics import median
 from typing import Any
 
 from evals.dataset import load_documents, load_questions
-from evals.scoring import interval
+from evals.scoring import interval, is_correct, is_refusal
 
 Record = dict[str, Any]
+
+
+def rescored(run: dict[str, Any]) -> dict[str, Any]:
+    """Score the saved answers again, so that a corrected answer key counts for every run."""
+    questions = {q.id: q for q in load_questions(run["questions"])}
+    records = [
+        r | {"correct": is_correct(questions[r["id"]], r["answer"]), "refused": is_refusal(r["answer"])}
+        for r in run["records"]
+    ]
+    return run | {"records": records}
 
 
 def share(rows: list[Record], key: str) -> str:
@@ -76,12 +87,12 @@ def answers_section(name: str, runs: list[dict[str, Any]]) -> list[str]:
 
     if len(ways) > 1:
         lines += ["Same questions, side by side:", ""]
-        first = {r["id"]: r["correct"] for r in by_way[ways[0]]}
         rows = []
-        for way in ways[1:]:
-            other = {r["id"]: r["correct"] for r in by_way[way]}
+        for one, two in combinations(ways, 2):
+            first = {r["id"]: r["correct"] for r in by_way[one]}
+            other = {r["id"]: r["correct"] for r in by_way[two]}
             both = first.keys() & other.keys()
-            rows.append([f"{ways[0]} and {way}",
+            rows.append([f"{one} and {two}",
                          str(sum(first[i] and not other[i] for i in both)),
                          str(sum(other[i] and not first[i] for i in both))])
         lines += table(["", "only the first is right", "only the second is right"], rows)
@@ -145,7 +156,7 @@ def main() -> None:
     args = parser.parse_args()
 
     runs = [json.loads(file.read_text(encoding="utf-8")) for file in args.files]
-    answers = [run for run in runs if "model" in run]
+    answers = [rescored(run) for run in runs if "model" in run]
     searches = [run for run in runs if "model" not in run]
     report = write_report(answers, searches)
     if args.out:

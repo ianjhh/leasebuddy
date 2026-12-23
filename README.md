@@ -23,20 +23,37 @@ The demo has a sample lease, so there is nothing to upload. Its server sleeps wh
 
 ## How well it works
 
-<!-- results -->
+75 hand-written questions on 6 synthetic leases and 5 real contracts, 15 of which the document doesn't answer. Llama 3.1 8B, three ways of answering:
+
+| | Agent, first prompt | One search, first prompt | **One search, new prompt** |
+| --- | --- | --- | --- |
+| Correct | 71% (60–80%) | 76% (65–84%) | **89%** (80–94%) |
+| Admits that the document doesn't say | 15 of 15 | 15 of 15 | **15 of 15** |
+| Wrongly says it can't find it | 18% | 18% | **2%** |
+| Cites the right pages, and only those | 53% | 55% | **57%** |
+| Model calls per question | 3.8 | 1.1 | **1.1** |
+
+The ranges are 95% confidence intervals. The full report, with every wrong answer, is in [`REPORT.md`](backend/results/REPORT.md), and [`backend/evals`](backend/evals) explains the method and what it doesn't show.
+
+What I took from it:
+
+- **The agent wasn't worth it.** Checking its own search and trying again took 3.4 times the model calls and found the right passages no more often. The app now searches once. The agent is still there as a setting.
+- **The prompt was the problem.** The passages were nearly always right (95%), but the model said "I cannot find this" when the lease used other words than the question. A prompt written for that failure fixed 13 questions and broke 3.
+- **Citations are the weak spot.** Only 57% of answers name exactly the right pages. Llama adds pages that have nothing to do with it, or gives a section number as the page.
+- **The live demo isn't measured yet.** It uses Gemini, and these numbers are for Llama.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     UI["Next.js chat"] <-->|"WebSocket,<br/>streamed tokens"| API["FastAPI"]
-    API --> F["Rewrite follow-ups<br/>as full questions"] --> S["Find passages:<br/>agent or single search"] --> G["Answer with<br/>page numbers"]
+    API --> F["Rewrite follow-ups<br/>as full questions"] --> S["Find passages:<br/>one search, or the agent"] --> G["Answer with<br/>page numbers"]
     S <--> PG[("PostgreSQL<br/>pgvector + full text")]
     G --> T["Trace: time, tokens,<br/>cost, rating"]
 ```
 
 - **Hybrid search.** One SQL query ranks a lease's passages by meaning (pgvector) and by words (full-text search) and merges both rankings with Reciprocal Rank Fusion. There is no approximate vector index on purpose: every search is limited to one lease, where comparing with every passage is exact and takes milliseconds.
-- **Two ways to find passages.** The LangGraph agent picks keywords, judges the result and searches once more if it isn't relevant. The direct way searches once with the question itself. `RAG_STRATEGY` chooses, and the evaluation compares them.
+- **One search, or an agent.** By default the app searches once with the question itself. With `RAG_STRATEGY=agent`, a LangGraph agent picks keywords, judges the result and searches again if it isn't relevant.
 - **Follow-up questions.** "And if my check bounces?" is rewritten with the last three turns before searching.
 - **Tracing.** Every question records its model calls, tokens, cost and time, never its text. Each answer shows them, `/api/stats` sums them up, and visitors can rate answers.
 - **One interface for the models.** Ollama on your own machine, or any OpenAI-compatible API. The live demo uses Gemini 3.1 Flash-Lite.
