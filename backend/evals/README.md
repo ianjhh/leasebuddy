@@ -41,6 +41,11 @@ answering alike: one wrong answer had been accepted because it mentioned the rig
 number, and five right ones (to three questions) had been rejected. `report.py`
 scores the saved answers again each time, so a correction needs no new run.
 
+The answers of the first Gemini run were read too. The score was left as it is,
+but two of the answers it accepts are debatable: one names a different clause than
+expected (`sponsorship-4`), and one adds a wrong exception to a right answer
+(`lease-5-1`).
+
 The second answer prompt was written before these questions were first run, from
 the mistakes on the generated set.
 

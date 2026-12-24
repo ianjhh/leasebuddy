@@ -23,24 +23,33 @@ The demo has a sample lease, so there is nothing to upload. Its server sleeps wh
 
 ## How well it works
 
-75 questions, worded the way people ask, on 6 synthetic leases and 5 real contracts, 15 of which the document doesn't answer. Llama 3.1 8B, three ways of answering:
+75 questions, worded the way people ask, on 6 synthetic leases and 5 real contracts. The document doesn't answer 15 of them. This is the configuration of the live demo, Gemini 3.1 Flash-Lite:
+
+| | |
+| --- | --- |
+| Correct | **97%** (73 of 75; 95% confidence interval 91–99%) |
+| Admits that the document doesn't say | **15 of 15** |
+| Cites the right pages, and only those | **88%** (53 of 60) |
+| Median time per question | **0.9 s** |
+| Cost per 1,000 questions, at list price | **$0.64** |
+
+A second model, which judged the same answers without seeing the score, found 96% correct. In both wrong answers the search missed the clause and the app said that it couldn't find it.
+
+### Why it doesn't use an agent
+
+The first version was a LangGraph agent that checked its own search and tried again. I compared it with a single search, using Llama 3.1 8B:
 
 | | Agent, first prompt | One search, first prompt | **One search, new prompt** |
 | --- | --- | --- | --- |
 | Correct | 71% (60–80%) | 76% (65–84%) | **89%** (80–94%) |
-| Admits that the document doesn't say | 15 of 15 | 15 of 15 | **15 of 15** |
 | Wrongly says it can't find it | 18% | 18% | **2%** |
 | Cites the right pages, and only those | 53% | 55% | **57%** |
 | Model calls per question | 3.8 | 1.1 | **1.1** |
 
-The ranges are 95% confidence intervals. The full report, with every wrong answer, is in [`REPORT.md`](backend/results/REPORT.md), and [`backend/evals`](backend/evals) explains the method and what it doesn't show.
-
-What I took from it:
-
-- **The agent wasn't worth it.** Checking its own search and trying again took 3.4 times the model calls and found the right passages no more often. The app now searches once. The agent is still there as a setting.
+- **The agent wasn't worth it.** It took 3.4 times the model calls and found the right passages no more often. It is still there as a setting. The comparison hasn't been repeated on Gemini.
 - **The prompt was the problem.** The passages were nearly always right (95%), but the model said "I cannot find this" when the lease used other words than the question. A prompt written for that failure fixed 13 questions and broke 3.
-- **Citations are the weak spot.** Only 57% of answers name exactly the right pages. Llama adds pages that have nothing to do with it, or gives a section number as the page.
-- **The live demo isn't measured yet.** It uses Gemini, and these numbers are for Llama.
+
+The questions are mostly about synthetic leases, so expect less on messy real ones. Every wrong answer is in the [full report](backend/results/REPORT.md), and [`backend/evals`](backend/evals) explains the method and what it doesn't show.
 
 ## How it works
 
