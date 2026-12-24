@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { User, Sparkles } from "lucide-react";
 import { ChatMessage } from "@/lib/types";
+import { AnswerDetails } from "./AnswerDetails";
 import { cn } from "./ui/Button";
 
 interface MessageBubbleProps {
@@ -70,6 +71,8 @@ export function MessageBubble({ message, isStreaming }: MessageBubbleProps) {
               </div>
             </div>
           )}
+
+          {message.trace && <AnswerDetails trace={message.trace} />}
         </div>
       </div>
     </div>

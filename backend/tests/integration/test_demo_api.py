@@ -15,7 +15,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from app.config import settings
 from app.main import app
-from app.rag import agent, indexer, retriever
+from app.rag import indexer, llm
 from app.rag.llm import ModelBusyError
 from app.services import demo, rate_limit
 from app.services.rate_limit import RateLimiter
@@ -34,12 +34,17 @@ def embed(content: str) -> list[float]:
 class FakeModels:
     def __init__(self) -> None:
         self.answers = 0
+        self.prompts: list[str] = []
 
     async def acomplete(self, prompt: str) -> SimpleNamespace:
+        self.prompts.append(prompt)
+        if "Rewrite the last question" in prompt:
+            return SimpleNamespace(text="What is the late fee for rent?")
         return SimpleNamespace(text="0.9" if "rate how relevant" in prompt else "not json")
 
     async def astream_complete(self, prompt: str):
         self.answers += 1
+        self.prompts.append(prompt)
 
         async def tokens():
             page = re.search(r"\[Page (\d+)\]", prompt).group(1)
@@ -58,8 +63,8 @@ def models(monkeypatch):
     async def embed_texts(texts):
         return [embed(t) for t in texts]
 
-    monkeypatch.setattr(agent, "llm", fake)
-    monkeypatch.setattr(retriever, "embedding_model", fake)
+    monkeypatch.setattr(llm, "llm", fake)
+    monkeypatch.setattr(llm, "embedding_model", fake)
     monkeypatch.setattr(indexer, "embed_texts", embed_texts)
     monkeypatch.setattr(rate_limit, "limiter", RateLimiter(""))
     monkeypatch.setattr(settings, "DEMO_MODE", True)
@@ -92,8 +97,8 @@ def wait_until_processed(client, lease_id: str) -> dict:
     raise AssertionError(f"Still processing: {lease}")
 
 
-def ask(socket, question: str) -> tuple[str, list[dict]]:
-    socket.send_json({"type": "query", "content": question})
+def ask(socket, question: str, **extra) -> tuple[str, list[dict]]:
+    socket.send_json({"type": "query", "content": question, **extra})
     answer, citations = "", []
     while True:
         message = socket.receive_json()
@@ -208,15 +213,15 @@ def test_visitor_and_daily_limits(client, models, monkeypatch):
 
 def test_a_busy_model_is_explained_and_chat_goes_on(client, models, monkeypatch):
     wait_until_processed(client, SAMPLE)
-    working = models.acomplete
+    working = models.astream_complete
 
     async def busy(_prompt):
         raise ModelBusyError
 
     with client.websocket_connect(f"/ws/chat/{SAMPLE}") as socket:
-        monkeypatch.setattr(models, "acomplete", busy)
+        monkeypatch.setattr(models, "astream_complete", busy)
         assert "try again in a minute" in ask(socket, "What is the rent?")[0]
-        monkeypatch.setattr(models, "acomplete", working)
+        monkeypatch.setattr(models, "astream_complete", working)
         assert ask(socket, "What is the rent?")[0].startswith("Found")
 
 
@@ -232,3 +237,59 @@ def test_bad_messages_and_other_sites_are_turned_away(client, models):
         client.websocket_connect(f"/ws/chat/{SAMPLE}", headers={"Origin": "https://evil.example"}),
     ):
         pass
+
+
+def test_a_follow_up_question_uses_the_conversation(client, models):
+    wait_until_processed(client, SAMPLE)
+    history = [{"question": f"Question {n}", "answer": "A" * 5000} for n in range(6)]
+    history.append({"question": "How much is the rent?", "answer": "$2,600 (Page 2)"})
+    with client.websocket_connect(f"/ws/chat/{SAMPLE}") as socket:
+        ask(socket, "and if I'm late?", history=history)
+
+    condense = models.prompts[0]
+    assert "How much is the rent?" in condense and "and if I'm late?" in condense
+    assert "Question 3" not in condense, "only the last few turns are sent"
+    assert len(condense) < 5000, "long answers are cut"
+    # The answer prompt gets the question that stands on its own
+    assert "What is the late fee for rent?" in models.prompts[-1]
+
+
+def test_a_first_question_spends_no_call_on_the_conversation(client, models):
+    wait_until_processed(client, SAMPLE)
+    with client.websocket_connect(f"/ws/chat/{SAMPLE}") as socket:
+        ask(socket, "What is the rent?")
+    assert not any("Rewrite the last question" in p for p in models.prompts)
+
+
+@pytest.mark.parametrize(("strategy", "model_calls"), [("direct", 1), ("agent", 3)])
+def test_answers_are_measured_and_can_be_rated(client, monkeypatch, strategy, model_calls):
+    monkeypatch.setattr(settings, "RAG_STRATEGY", strategy)
+    monkeypatch.setattr(settings, "LLM_INPUT_PRICE_PER_M", 0.25)
+    wait_until_processed(client, SAMPLE)
+    run_sql("DELETE FROM question_traces")
+    with client.websocket_connect(f"/ws/chat/{SAMPLE}") as socket:
+        socket.send_json({"type": "query", "content": "What is the rent?"})
+        while (message := socket.receive_json())["type"] != "done":
+            pass
+    trace = message["trace"]
+    assert trace["model_calls"] == model_calls
+    assert trace["cost_usd"] > 0
+
+    rating = {"trace_id": trace["id"], "helpful": True}
+    assert client.post("/api/feedback", json=rating).status_code == 204
+    unknown = {"trace_id": str(uuid.uuid4()), "helpful": True}
+    assert client.post("/api/feedback", json=unknown).status_code == 404
+
+    stats = client.get("/api/stats").json()
+    assert (stats["questions"], stats["helpful"], stats["failed"]) == (1, 1, 0)
+    assert stats["model_calls_avg"] == model_calls and stats["cost_avg_usd"] > 0
+
+
+def test_extracted_text_stays_on_the_server(client):
+    lease_id = upload(client).json()["lease_id"]
+    wait_until_processed(client, lease_id)
+    run_sql("UPDATE lease_documents SET metadata = metadata || '{\"pages\": [\"secret\"]}' WHERE id = :i",
+            i=uuid.UUID(lease_id))
+    assert client.get(f"/api/leases/{lease_id}").json()["metadata"].keys() <= {
+        "file_size_bytes", "page_count", "error",
+    }

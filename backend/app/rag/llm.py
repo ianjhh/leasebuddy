@@ -11,6 +11,7 @@ import asyncio
 import json
 import logging
 import re
+import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any
@@ -20,6 +21,7 @@ from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.llms.ollama import Ollama
 
 from app.config import settings
+from app.observability.tracing import record_call
 
 logger = logging.getLogger(__name__)
 
@@ -35,11 +37,13 @@ class ModelBusyError(Exception):
 @dataclass
 class Completion:
     text: str
+    raw: dict[str, Any] | None = None
 
 
 @dataclass
 class CompletionDelta:
     delta: str
+    raw: dict[str, Any] | None = None
 
 
 def strip_code_fence(text: str) -> str:
@@ -51,7 +55,14 @@ def strip_code_fence(text: str) -> str:
 class HostedModels:
     """Chat and embedding calls to an OpenAI-compatible API."""
 
-    def __init__(self, transport: httpx.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self,
+        transport: httpx.AsyncBaseTransport | None = None,
+        model: str = settings.LLM_MODEL,
+        reasoning_effort: str = settings.HOSTED_REASONING_EFFORT,
+    ) -> None:
+        self._model = model
+        self._reasoning_effort = reasoning_effort
         self._client = httpx.AsyncClient(
             base_url=settings.HOSTED_BASE_URL.rstrip("/"),
             headers={"Authorization": f"Bearer {settings.HOSTED_API_KEY}"},
@@ -61,12 +72,14 @@ class HostedModels:
 
     def _chat_payload(self, prompt: str, stream: bool) -> dict[str, Any]:
         payload: dict[str, Any] = {
-            "model": settings.LLM_MODEL,
+            "model": self._model,
             "messages": [{"role": "user", "content": prompt}],
             "stream": stream,
         }
-        if settings.HOSTED_REASONING_EFFORT:
-            payload["reasoning_effort"] = settings.HOSTED_REASONING_EFFORT
+        if stream:
+            payload["stream_options"] = {"include_usage": True}
+        if self._reasoning_effort:
+            payload["reasoning_effort"] = self._reasoning_effort
         return payload
 
     async def _send(self, path: str, payload: dict[str, Any], stream: bool = False) -> httpx.Response:
@@ -91,8 +104,9 @@ class HostedModels:
 
     async def acomplete(self, prompt: str) -> Completion:
         response = await self._send("/chat/completions", self._chat_payload(prompt, stream=False))
-        content = response.json()["choices"][0]["message"].get("content") or ""
-        return Completion(text=strip_code_fence(content))
+        body = response.json()
+        content = body["choices"][0]["message"].get("content") or ""
+        return Completion(text=strip_code_fence(content), raw=body)
 
     async def astream_complete(self, prompt: str) -> AsyncIterator[CompletionDelta]:
         response = await self._send(
@@ -107,10 +121,11 @@ class HostedModels:
                     data = line.removeprefix("data:").strip()
                     if data == "[DONE]":
                         return
-                    choices = json.loads(data).get("choices") or []
+                    event = json.loads(data)
+                    choices = event.get("choices") or []
                     content = choices[0].get("delta", {}).get("content") if choices else None
-                    if content:
-                        yield CompletionDelta(delta=content)
+                    if content or event.get("usage"):
+                        yield CompletionDelta(delta=content or "", raw=event)
             finally:
                 await response.aclose()
 
@@ -144,7 +159,7 @@ else:
     llm = Ollama(
         model=settings.LLM_MODEL,
         base_url=settings.OLLAMA_BASE_URL,
-        request_timeout=120.0,
+        request_timeout=settings.OLLAMA_TIMEOUT_SECONDS,
         context_window=4096,
         additional_kwargs={"num_ctx": 4096},
     )
@@ -154,9 +169,57 @@ else:
     )
 
 
+def _usage(raw: Any) -> tuple[int | None, int | None]:
+    """Token counts from an OpenAI-style or an Ollama response, if it has them."""
+    if not isinstance(raw, dict):
+        return None, None
+    usage = raw.get("usage")
+    if isinstance(usage, dict):
+        return usage.get("prompt_tokens"), usage.get("completion_tokens")
+    return raw.get("prompt_eval_count"), raw.get("eval_count")
+
+
+async def complete(prompt: str, step: str) -> str:
+    """Ask the language model, and add the call to the current trace."""
+    started = time.perf_counter()
+    response = await llm.acomplete(prompt)
+    text: str = response.text
+    tokens_in, tokens_out = _usage(getattr(response, "raw", None))
+    record_call(
+        step, started,
+        input_tokens=tokens_in, output_tokens=tokens_out, input_text=prompt, output_text=text,
+    )
+    return text
+
+
+async def stream(prompt: str, step: str) -> AsyncIterator[str]:
+    """Like `complete`, yielding the text as it arrives."""
+    started = time.perf_counter()
+    text = ""
+    tokens_in: int | None = None
+    tokens_out: int | None = None
+    async for event in await llm.astream_complete(prompt):
+        seen_in, seen_out = _usage(getattr(event, "raw", None))
+        if seen_in is not None:  # Some providers repeat a running total, so keep the last one
+            tokens_in, tokens_out = seen_in, seen_out
+        if event.delta:
+            text += event.delta
+            yield event.delta
+    record_call(
+        step, started,
+        input_tokens=tokens_in, output_tokens=tokens_out, input_text=prompt, output_text=text,
+    )
+
+
+async def embed_text(text: str) -> list[float]:
+    started = time.perf_counter()
+    vector: list[float] = await embedding_model.aget_text_embedding(text)
+    record_call("embed", started, input_tokens=None, output_tokens=0, input_text=text)
+    return vector
+
+
 async def embed_texts(texts: list[str]) -> list[list[float]]:
     """Embed many texts, in batches where the provider supports it."""
     if isinstance(embedding_model, HostedModels):
         return await embedding_model.aget_text_embedding_batch(texts)
-    # OllamaEmbedding's own async batch method calls itself and never returns.
     return [await embedding_model.aget_text_embedding(text) for text in texts]

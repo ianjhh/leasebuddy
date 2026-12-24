@@ -55,3 +55,15 @@ export async function deleteLease(leaseId: string): Promise<void> {
     throw new Error("Failed to delete lease");
   }
 }
+
+export async function sendFeedback(traceId: string, helpful: boolean): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/feedback`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ trace_id: traceId, helpful }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to send feedback");
+  }
+}

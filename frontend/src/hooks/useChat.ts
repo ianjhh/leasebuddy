@@ -1,9 +1,23 @@
 import { useState, useCallback, useEffect } from "react";
-import { ChatMessage } from "@/lib/types";
+import { ChatMessage, Turn } from "@/lib/types";
 import { useWebSocket } from "./useWebSocket";
 
 // Only called from event handlers, never during render.
 const generateId = () => Math.random().toString(36).substring(2, 9);
+
+const HISTORY_TURNS = 3;
+
+// The last answered questions. Errors and unanswered questions are left out.
+function recentTurns(messages: ChatMessage[]): Turn[] {
+  const turns: Turn[] = [];
+  messages.forEach((message, index) => {
+    const reply = messages[index + 1];
+    if (message.role === "user" && reply?.role === "assistant" && !reply.isError) {
+      turns.push({ question: message.content, answer: reply.content });
+    }
+  });
+  return turns.slice(-HISTORY_TURNS);
+}
 
 export function useChat(leaseId: string | null) {
   const [messages, setMessages] = useState<ChatMessage[]>(() => [{
@@ -58,6 +72,11 @@ export function useChat(leaseId: string | null) {
       else if (msg.type === "done") {
         setIsStreaming(false);
         setIsThinking(false);
+        setMessages((prev) => {
+          const lastMsg = prev[prev.length - 1];
+          if (!lastMsg || lastMsg.role !== "assistant") return prev;
+          return [...prev.slice(0, -1), { ...lastMsg, trace: msg.trace }];
+        });
       } 
       else if (msg.type === "error") {
         setIsStreaming(false);
@@ -66,6 +85,7 @@ export function useChat(leaseId: string | null) {
           id: generateId(),
           role: "assistant",
           content: `*Error:* ${msg.message}`,
+          isError: true,
           createdAt: new Date().toISOString(),
         };
         setMessages((prev) => [...prev, errorMsg]);
@@ -84,9 +104,9 @@ export function useChat(leaseId: string | null) {
     };
     setMessages((prev) => [...prev, userMsg]);
 
-    sendMessage(query);
+    sendMessage(query, recentTurns(messages));
     setIsThinking(true);
-  }, [sendMessage]);
+  }, [messages, sendMessage]);
 
   return {
     messages,

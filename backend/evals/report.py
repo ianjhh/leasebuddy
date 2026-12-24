@@ -1,163 +1,182 @@
-"""
-Assembles every eval result file into one evidence report.
+"""Turns result files into one readable report, and fails when a score is too low.
 
-Run:  python -m evals.report
-Out:  results/METRICS.md
+Run:  python -m evals.report results/*.json --out results/REPORT.md
+      python -m evals.report results/check.json --min-correct 0.8
 """
 
+import argparse
 import json
-from datetime import date
+from itertools import combinations
 from pathlib import Path
+from statistics import median
+from typing import Any
 
-BASE = Path(__file__).resolve().parent.parent
-RESULTS = BASE / "results"
-DATA = BASE / "tests" / "evaluation" / "data"
+from evals.dataset import load_documents, load_questions
+from evals.scoring import interval, is_correct, is_refusal
 
-
-def load(name: str):
-    path = RESULTS / name
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+Record = dict[str, Any]
 
 
-def pct(num: int, den: int) -> str:
-    return f"{100 * num / den:.1f}% ({num}/{den})" if den else "n/a"
+def rescored(run: dict[str, Any]) -> dict[str, Any]:
+    """Score the saved answers again, so that a corrected answer key counts for every run."""
+    questions = {q.id: q for q in load_questions(run["questions"])}
+    records = [
+        r | {"correct": is_correct(questions[r["id"]], r["answer"]), "refused": is_refusal(r["answer"])}
+        for r in run["records"]
+    ]
+    return run | {"records": records}
 
 
-def generation_section(rows: list[dict], title: str) -> list[str]:
-    answerable = [r for r in rows if r["category"] != "unanswerable"]
-    unanswerable = [r for r in rows if r["category"] == "unanswerable"]
-    cited = [r for r in answerable if r["citation_correct"] is not None]
-    judged = [r for r in rows if "judge_faithful" in r]
-
-    out = [f"### {title}", "", f"{len(rows)} questions.", "",
-           "| Metric | Value |", "|---|---|"]
-    out.append(f"| Exact answer accuracy (answerable) | **{pct(sum(r['correct'] for r in answerable), len(answerable))}** |")
-    out.append(f"| Refusal accuracy (unanswerable) | **{pct(sum(r['correct'] for r in unanswerable), len(unanswerable))}** |")
-    out.append(f"| False refusal rate (answerable) | {pct(sum(r['false_refusal'] for r in answerable), len(answerable))} |")
-    out.append(f"| Citation page accuracy | **{pct(sum(bool(r['citation_correct']) for r in cited), len(cited))}** |")
-    if judged:
-        out.append(f"| LLM-judge faithfulness | {pct(int(sum(r['judge_faithful'] for r in judged)), len(judged))} |")
-        out.append(f"| LLM-judge relevancy | {pct(int(sum(r['judge_relevant'] for r in judged)), len(judged))} |")
-
-    latencies = sorted(r["latency_s"] for r in rows if r.get("latency_s"))
-    if latencies:
-        out.append(f"| Latency median / p95 | {latencies[len(latencies)//2]:.1f}s / "
-                   f"{latencies[int(len(latencies)*0.95)-1]:.1f}s |")
-
-    out += ["", "By category:", "", "| Category | Accuracy |", "|---|---|"]
-    for cat in sorted({r["category"] for r in rows}):
-        sub = [r for r in rows if r["category"] == cat]
-        out.append(f"| {cat} | {pct(sum(r['correct'] for r in sub), len(sub))} |")
-
-    retries = [r["retry_count"] for r in rows if r.get("retry_count", -1) >= 0]
-    if retries and max(retries) > 0:
-        out += ["", "Retrieval passes actually taken by the agent:", "",
-                "| Passes | Questions |", "|---|---|"]
-        for value in sorted(set(retries)):
-            out.append(f"| {value} | {retries.count(value)} |")
-    out.append("")
-    return out
+def share(rows: list[Record], key: str) -> str:
+    """"86% (43/50)", leaving out the rows where the question doesn't arise."""
+    counted = [r[key] for r in rows if r.get(key) is not None]
+    return f"{sum(counted) / len(counted):.0%} ({sum(counted)}/{len(counted)})" if counted else "–"
 
 
-def retrieval_section(rows: list[dict]) -> list[str]:
-    methods = ["hybrid_rrf", "vector_only", "keyword_only"]
-    total = len(rows)
-    out = ["### Retrieval quality (deterministic gold-clause matching)", "",
-           f"{total} answerable questions, top-5 retrieval, identical queries across all three arms.",
-           "", "| Method | recall@1 | recall@3 | recall@5 | page@5 | MRR | p50 latency |",
-           "|---|---|---|---|---|---|---|"]
-    for name in methods:
-        ranks = [r[name]["rank"] for r in rows if r[name]["rank"]]
-        mrr = sum(1 / r for r in ranks) / total if total else 0
-        lat = sorted(r[name]["latency_ms"] for r in rows)
-        cells = [pct(sum(bool(r[name][k]) for r in rows), total)
-                 for k in ("hit@1", "hit@3", "hit@5", "page_hit@5")]
-        label = f"**{name}**" if name == "hybrid_rrf" else name
-        out.append(f"| {label} | {cells[0]} | {cells[1]} | {cells[2]} | {cells[3]} | "
-                   f"{mrr:.3f} | {lat[len(lat)//2]:.0f} ms |")
-
-    out += ["", "recall@5 by category:", "",
-            "| Category | " + " | ".join(methods) + " |",
-            "|---|" + "---|" * len(methods)]
-    for cat in sorted({r["category"] for r in rows}):
-        sub = [r for r in rows if r["category"] == cat]
-        cells = [pct(sum(bool(r[m]["hit@5"]) for r in sub), len(sub)) for m in methods]
-        out.append(f"| {cat} | " + " | ".join(cells) + " |")
-    out.append("")
-    return out
+def with_interval(rows: list[Record]) -> str:
+    right = sum(r["correct"] for r in rows)
+    low, high = interval(right, len(rows))
+    return f"**{right / len(rows):.0%}** ({right}/{len(rows)}; {low:.0%}–{high:.0%})"
 
 
-def infra_section(rows: list[dict]) -> list[str]:
-    out = ["### Infrastructure claims", "", "| Check | Claim | Observed | Result |", "|---|---|---|---|"]
-    for r in rows:
-        mark = {True: "PASS", False: "**FAIL**", None: "skipped"}[r["passed"]]
-        observed = str(r["observed"]).replace("|", "\\|")
-        if len(observed) > 130:
-            observed = observed[:127] + "..."
-        out.append(f"| {r['check']} | {r['claim']} | `{observed}` | {mark} |")
-    out.append("")
-    return out
+def table(header: list[str], rows: list[list[str]]) -> list[str]:
+    return ["| " + " | ".join(header) + " |", "|" + "---|" * len(header),
+            *("| " + " | ".join(row) + " |" for row in rows), ""]
+
+
+def answers_section(name: str, runs: list[dict[str, Any]]) -> list[str]:
+    records = [r for run in runs for r in run["records"]]
+    ways = list(dict.fromkeys(r["way"] for r in records))
+    by_way = {way: [r for r in records if r["way"] == way] for way in ways}
+    judge = next((run["judge_model"] for run in runs if run.get("judge_model")), None)
+    priced = any(r["cost_usd"] for r in records)
+
+    lines = [f"## Answers: {name}", "",
+             f"Measured {max(run['date'] for run in runs)} with the embeddings of `{runs[0]['embedding_model']}`, "
+             f"on the *{runs[0]['questions']}* questions. Ranges are 95% confidence intervals.", ""]
+    lines += table(
+        ["", *ways],
+        [
+            ["Correct", *(with_interval(rows) for rows in by_way.values())],
+            ["Questions with an answer", *(share([r for r in rows if r["answerable"]], "correct") for rows in by_way.values())],
+            ["Admits that the document doesn't say", *(share([r for r in rows if not r["answerable"]], "correct") for rows in by_way.values())],
+            ["Wrongly says it can't find it", *(share([r for r in rows if r["answerable"]], "refused") for rows in by_way.values())],
+            ["Search found every sentence needed", *(share(rows, "found_gold") for rows in by_way.values())],
+            ["Cites the right pages, and only those", *(share(rows, "citations_correct") for rows in by_way.values())],
+            *([[f"Correct according to `{judge}`", *(share(rows, "judged_correct") for rows in by_way.values())],
+               ["Backed by the passages, same judge", *(share(rows, "judged_supported") for rows in by_way.values())]]
+              if judge else []),
+            ["Model calls per question", *(f"{sum(r['model_calls'] for r in rows) / len(rows):.1f}" for rows in by_way.values())],
+            ["Tokens per question", *(f"{sum(r['input_tokens'] + r['output_tokens'] for r in rows) / len(rows):,.0f}" for rows in by_way.values())],
+            *([["Cost per 1,000 questions", *(f"${1000 * sum(r['cost_usd'] for r in rows) / len(rows):.2f}" for rows in by_way.values())]]
+              if priced else []),
+            ["Median time", *(f"{median(r['seconds'] for r in rows):.1f} s" for rows in by_way.values())],
+        ],
+    )
+
+    groups: dict[str, Any] = {c.replace("_", " "): (lambda r, c=c: r["category"] == c)
+                              for c in dict.fromkeys(r["category"] for r in records)}
+    if any(r["real_contract"] for r in records):
+        groups["on the synthetic leases"] = lambda r: not r["real_contract"]
+        groups["on the real contracts"] = lambda r: r["real_contract"]
+    lines += ["Correct, by kind of question:", ""]
+    lines += table(["", *ways], [
+        [label, *(share([r for r in rows if belongs(r)], "correct") for rows in by_way.values())]
+        for label, belongs in groups.items()
+    ])
+
+    if len(ways) > 1:
+        lines += ["Same questions, side by side:", ""]
+        rows = []
+        for one, two in combinations(ways, 2):
+            first = {r["id"]: r["correct"] for r in by_way[one]}
+            other = {r["id"]: r["correct"] for r in by_way[two]}
+            both = first.keys() & other.keys()
+            rows.append([f"{one} and {two}",
+                         str(sum(first[i] and not other[i] for i in both)),
+                         str(sum(other[i] and not first[i] for i in both))])
+        lines += table(["", "only the first is right", "only the second is right"], rows)
+
+    wrong = [r for r in records if not r["correct"]]
+    lines += ["<details><summary>Every answer that was scored as wrong</summary>", ""]
+    lines += table(["Way", "Question", "Answer"], [
+        [r["way"], f"{r['question']} *({r['id']})*", r["answer"].replace("|", "\\|").replace("\n", " ")[:300]]
+        for r in wrong
+    ])
+    return [*lines, "</details>", ""]
+
+
+def retrieval_section(run: dict[str, Any]) -> list[str]:
+    lines = [f"## Search: {run['embedding_model']}", "",
+             f"Measured {run['date']}. How often the best results contain every sentence that the answer "
+             "rests on. No language model is involved.", ""]
+    for name in dict.fromkeys(r["questions"] for r in run["records"]):
+        records = [r for r in run["records"] if r["questions"] == name]
+        lines += table(
+            [f"{name} ({len(records)} questions)", "best 1", "best 3", "best 5"],
+            [[method, *(f"{sum((r['needed'][method] or 99) <= k for r in records) / len(records):.1%}" for k in (1, 3, 5))]
+             for method in records[0]["needed"]],
+        )
+    return lines
+
+
+def recall(run: dict[str, Any], questions: str) -> float:
+    records = [r for r in run["records"] if r["questions"] == questions]
+    return sum(r["needed"]["hybrid"] is not None for r in records) / len(records)
+
+
+def write_report(answers: list[dict[str, Any]], searches: list[dict[str, Any]]) -> str:
+    documents = load_documents().values()
+    leases = [d for d in documents if d.id.startswith("lease-")]
+    varied = load_questions("varied")
+    lines = [
+        "# Evaluation results", "",
+        "Generated by `evals/report.py`. How this is measured, and what it doesn't show, is in "
+        "[evals/README.md](../evals/README.md).", "",
+        f"{len(varied)} varied questions ({sum(not q.answerable for q in varied)} of them have no answer in the "
+        f"document) and {len(load_questions('templates'))} generated ones, on {len(leases)} synthetic leases and "
+        f"{len(documents) - len(leases)} real contracts.", "",
+    ]
+    by_model: dict[str, list[dict[str, Any]]] = {}
+    for run in answers:
+        by_model.setdefault(run["model"], []).append(run)
+    for model, runs in by_model.items():
+        lines += answers_section(model, runs)
+    for run in searches:
+        lines += retrieval_section(run)
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def main() -> None:
-    corpus = json.loads((DATA / "corpus.json").read_text(encoding="utf-8"))
-    dataset = json.loads((DATA / "golden_qa_large.json").read_text(encoding="utf-8"))
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("files", nargs="+", type=Path)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--min-correct", type=float, metavar="SHARE", help="for every way of answering")
+    parser.add_argument("--min-found", type=float, metavar="SHARE", help="for the hybrid search, on varied questions")
+    args = parser.parse_args()
 
-    pages = sum(len(c["pages"]) for c in corpus)
-    words = sum(len(p["text"].split()) for c in corpus for p in c["pages"])
-    by_cat: dict[str, int] = {}
-    for item in dataset:
-        by_cat[item["category"]] = by_cat.get(item["category"], 0) + 1
+    runs = [json.loads(file.read_text(encoding="utf-8")) for file in args.files]
+    answers = [rescored(run) for run in runs if "model" in run]
+    searches = [run for run in runs if "model" not in run]
+    report = write_report(answers, searches)
+    if args.out:
+        args.out.write_text(report, encoding="utf-8")
+    print(report)
 
-    lines = [
-        "# LeaseBuddy — measured metrics",
-        "",
-        f"Generated {date.today().isoformat()}. Every number below comes from a run in this "
-        "repository; nothing is estimated.",
-        "",
-        "## Dataset",
-        "",
-        f"- **{len(corpus)} synthetic leases**, {pages} pages, {words:,} words "
-        "(`evals/build_dataset.py`, fixed seed)",
-        f"- **{len(dataset)} questions** with recorded ground truth, gold page(s) and gold clause(s)",
-        "",
-        "| Category | Count | What it tests |",
-        "|---|---|---|",
-        f"| lookup | {by_cat.get('lookup', 0)} | a single clause answers it |",
-        f"| multi_hop | {by_cat.get('multi_hop', 0)} | needs two clauses combined, usually with arithmetic |",
-        f"| adversarial | {by_cat.get('adversarial', 0)} | a confusable clause sits nearby (pet rent vs pet deposit, late fee vs NSF fee) |",
-        f"| unanswerable | {by_cat.get('unanswerable', 0)} | the lease does not contain the answer; refusing is correct |",
-        "",
-        "Each lease also carries two distractor pages (a fee schedule and a maintenance "
-        "addendum) that repeat similar dollar amounts in a non-authoritative context.",
-        "",
-    ]
-
-    oracle = load("gen_oracle_full.json")
-    e2e = load("gen_e2e.json")
-    retrieval = load("retrieval.json")
-    infra = load("infra.json")
-
-    lines += ["## Results", ""]
-    if retrieval:
-        lines += retrieval_section(retrieval)
-    if e2e:
-        lines += generation_section(e2e, "End-to-end generation (real retrieval + LangGraph agent)")
-    if oracle:
-        lines += generation_section(oracle, "Generation with gold context (retrieval isolated out)")
-    if infra:
-        lines += infra_section(infra)
-
-    missing = [n for n, v in [("retrieval", retrieval), ("end-to-end generation", e2e),
-                              ("infrastructure", infra)] if v is None]
-    if missing:
-        lines += ["> Not yet run: " + ", ".join(missing) +
-                  " (these need Postgres and Redis up).", ""]
-
-    out = RESULTS / "METRICS.md"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(lines), encoding="utf-8")
-    print(f"Wrote {out}")
+    failures = []
+    if args.min_correct is not None:
+        records = [r for run in answers for r in run["records"]]
+        for way in dict.fromkeys(r["way"] for r in records):
+            scores = [r["correct"] for r in records if r["way"] == way]
+            if sum(scores) / len(scores) < args.min_correct:
+                failures.append(f"{way} is right on {sum(scores) / len(scores):.0%}, below {args.min_correct:.0%}")
+    if args.min_found is not None:
+        failures += [
+            f"the search finds the answer for {recall(run, 'varied'):.0%}, below {args.min_found:.0%}"
+            for run in searches if recall(run, "varied") < args.min_found
+        ]
+    if failures:
+        raise SystemExit("Too low: " + "; ".join(failures))
 
 
 if __name__ == "__main__":

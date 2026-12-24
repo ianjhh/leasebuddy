@@ -5,7 +5,7 @@ from app.config import Settings
 
 
 def make(**overrides) -> Settings:
-    values = {"API_SECRET_KEY": "x", "DATABASE_URL": "postgresql+asyncpg://u:p@host/db"}
+    values = {"DATABASE_URL": "postgresql+asyncpg://u:p@host/db"}
     return Settings(_env_file=None, **{**values, **overrides})
 
 

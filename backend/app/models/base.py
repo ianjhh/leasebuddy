@@ -1,4 +1,5 @@
-from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm import DeclarativeBase
 
-# All our future database models will inherit from this Base class
-Base = declarative_base()
+
+class Base(DeclarativeBase):
+    """All database models inherit from this class."""

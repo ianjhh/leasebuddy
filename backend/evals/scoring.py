@@ -1,99 +1,71 @@
-"""
-Deterministic scoring helpers.
+"""Decides whether an answer is right by comparing it with the known facts.
 
-These decide correctness by string matching against recorded ground truth, with
-no model in the loop, so the resulting numbers are reproducible and auditable.
+No model is involved, so the same answer always gets the same score.
 """
 
+import math
 import re
 
-REFUSAL_PATTERNS = [
-    r"cannot find",
-    r"can't find",
-    r"not (?:stated|specified|mentioned|found|addressed|covered) in the lease",
-    r"does not (?:state|specify|mention|address)",
-    r"no information",
+from app.rag.agent import cited_pages
+from evals.dataset import Question
+
+REFUSED = [
+    r"\b(?:cannot|can't|could not|couldn't) find\b",
+    r"\bno information\b",
+]
+# Other ways to say that the document is silent. Only fair to count when it is:
+# "the lease does not mention a limit, but..." can start a correct answer.
+SILENT = [
+    r"\b(?:does not|doesn't|do not|don't) "
+    r"(?:state|specify|mention|address|include|provide|contain|say|cover|give|list|define)\b",
+    r"\bnot (?:stated|specified|mentioned|found|addressed|covered|provided|included|given)\b",
 ]
 
 
-def is_money(key: str) -> bool:
-    return key.strip().startswith("$")
-
-
-def money_digits(key: str) -> str:
-    """'$1,850.00' -> '1850'"""
-    return re.sub(r"[^\d.]", "", key).split(".")[0]
-
-
-def contains_money(answer: str, key: str) -> bool:
-    value = money_digits(key)
-    if not value:
-        return False
-    normalized = re.sub(r"[,$]", "", answer)
-    return re.search(rf"(?<!\d){re.escape(value)}(?!\d)", normalized) is not None
-
-
-def contains_text(answer: str, key: str) -> bool:
-    return re.search(rf"\b{re.escape(key)}\b", answer, re.IGNORECASE) is not None
-
-
-def matches_any_key(answer: str, keys: list[str]) -> bool:
-    """answer_keys are ALTERNATIVES: any one of them counts as correct."""
-    if not answer:
-        return False
-    for key in keys:
-        if is_money(key):
-            if contains_money(answer, key):
-                return True
-        elif contains_text(answer, key):
-            return True
-    return False
+# "(Page 7)" is not the answer to "within how many days?"
+REFERENCES = re.compile(r"\b(?:pages?|sections?|clauses?|§)\s*\d+(?:\.\d+)*(?:\s*(?:,|and|&)\s*\d+(?:\.\d+)*)*", re.IGNORECASE)
 
 
 def is_refusal(answer: str) -> bool:
-    if not answer:
-        return False
-    return any(re.search(p, answer, re.IGNORECASE) for p in REFUSAL_PATTERNS)
+    return any(re.search(pattern, answer, re.IGNORECASE) for pattern in REFUSED)
 
 
-def score_item(item: dict, answer: str) -> dict:
-    """
-    Returns the deterministic verdicts for one answered question.
-
-    unanswerable -> correct iff the model refuses
-    answerable   -> correct iff a ground-truth key appears AND it did not refuse
-    """
-    refused = is_refusal(answer)
-    unanswerable = item["category"] == "unanswerable"
-
-    if unanswerable:
-        correct = refused
-        false_refusal = False
-    else:
-        correct = matches_any_key(answer, item["answer_keys"]) and not refused
-        false_refusal = refused
-
-    return {
-        "correct": correct,
-        "refused": refused,
-        "false_refusal": false_refusal,
-    }
+def contains(answer: str, key: str) -> bool:
+    """Is this fact in the answer? "$1,850" also matches "1850.00", but not "$11,850"."""
+    if re.fullmatch(r"\$[\d,]+(?:\.\d+)?", key):
+        amount = key.strip("$").replace(",", "").split(".")[0]
+        return re.search(rf"(?<![\d.]){amount}(?!\d)", answer.replace(",", "")) is not None
+    if key.isdigit():  # "35" days, but not $35 or clause 35.2
+        return re.search(rf"(?<![\w.$]){key}(?!\w|\.\d)", answer) is not None
+    return re.search(rf"(?<!\w){re.escape(key)}(?!\w)", answer, re.IGNORECASE) is not None
 
 
-def cited_pages(answer: str) -> list[int]:
-    """Pull '(Page 4)' / '[Page 4]' style citations out of a generated answer."""
-    return sorted({int(m) for m in re.findall(r"[Pp]age\s+(\d+)", answer)})
+def has_facts(answer: str, answer_keys: list[list[str]]) -> bool:
+    answer = REFERENCES.sub("", answer)
+    return all(any(contains(answer, key) for key in group) for group in answer_keys)
 
 
-def citation_correct(answer: str, gold_pages: list[int]) -> bool | None:
-    """
-    True  - every page the model cited is a gold page
-    False - it cited something else, or cited nothing at all
-    None  - not applicable (unanswerable item)
-    """
-    if not gold_pages:
-        return None
-    cites = cited_pages(answer)
-    if not cites:
-        return False
-    return all(p in gold_pages for p in cites)
+def is_correct(question: Question, answer: str) -> bool:
+    if question.answerable:
+        return has_facts(answer, question.answer_keys) and not is_refusal(answer)
+    if is_refusal(answer) or any(re.search(p, answer, re.IGNORECASE) for p in SILENT):
+        return True
+    return bool(question.answer_keys) and has_facts(answer, question.answer_keys)
+
+
+def citations_correct(answer: str, gold: set[int]) -> bool:
+    """Every page the answer cites has a sentence that it rests on, and it cites at least one."""
+    cited = cited_pages(answer)
+    return bool(cited) and cited <= gold
+
+
+def interval(successes: int, total: int) -> tuple[float, float]:
+    """95% Wilson interval: how far the true rate could be from what was measured."""
+    if not total:
+        return 0.0, 1.0
+    z = 1.96
+    rate = successes / total
+    middle = rate + z * z / (2 * total)
+    spread = z * math.sqrt(rate * (1 - rate) / total + z * z / (4 * total * total))
+    scale = 1 + z * z / total
+    return max(0.0, (middle - spread) / scale), min(1.0, (middle + spread) / scale)

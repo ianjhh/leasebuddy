@@ -1,5 +1,7 @@
 # backend/app/api/routes/config.py
 
+from typing import Any
+
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
@@ -10,7 +12,7 @@ router = APIRouter()
 
 
 @router.get("/config")
-async def get_config() -> dict:
+async def get_config() -> dict[str, Any]:
     """What this server accepts, so the frontend shows the right limits.
 
     It is also the frontend's first call, which wakes a sleeping free-tier host.

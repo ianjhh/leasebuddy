@@ -12,11 +12,12 @@ from alembic import context
 
 # Import our settings and base models
 from app.config import settings
-from app.models.base import Base
+from app.models import Base
 
 config = context.config
 
-if config.config_file_name is not None:
+# When the app runs migrations itself, it keeps its own logging.
+if config.config_file_name is not None and not config.attributes.get("keep_logging"):
     fileConfig(config.config_file_name)
 
 # Tell Alembic where our metadata is

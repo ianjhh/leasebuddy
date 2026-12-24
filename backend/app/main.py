@@ -1,29 +1,31 @@
 # backend/app/main.py
 
 import logging
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import text
 
-# Import all models so SQLAlchemy knows about them when we call create_all.
-import app.models.lease
 from app.api.middleware import (
     RequestLoggingMiddleware,
     RequestSizeLimitMiddleware,
     SimpleRateLimitMiddleware,
 )
-from app.api.routes import chat, config, health, upload
+from app.api.routes import chat, config, feedback, health, upload
 from app.config import settings
+from app.db.migrate import migrate
 from app.db.session import engine
-from app.models.base import Base
 from app.services import demo
 
 logger = logging.getLogger(__name__)
 
+# Uvicorn only sets up its own loggers. Without this, the app's are silent.
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """
     The lifespan context manager.
     Code before the 'yield' runs when the application STARTS UP.
@@ -32,10 +34,8 @@ async def lifespan(app: FastAPI):
     # ── Startup ──────────────────────────────────────────────────────────
     logger.info("Starting up LeaseBuddy backend...")
 
-    async with engine.begin() as conn:
-        await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-        await conn.run_sync(Base.metadata.create_all)
-    logger.info("Database tables verified / created.")
+    await migrate()
+    logger.info("Database schema is up to date.")
 
     if settings.DEMO_MODE:
         await demo.clean_up_after_restart()
@@ -72,10 +72,11 @@ app.add_middleware(
 # ── Routers ───────────────────────────────────────────────────────────────────
 app.include_router(health.router, prefix="/health", tags=["Health"])
 app.include_router(config.router, prefix="/api", tags=["Config"])
+app.include_router(feedback.router, prefix="/api", tags=["Feedback"])
 app.include_router(upload.router, prefix="/api/leases", tags=["Upload"])
 app.include_router(chat.router, tags=["Chat"])
 
 @app.get("/")
-async def root() -> dict:
+async def root() -> dict[str, str]:
     """A simple default route just to show the server is alive."""
     return {"message": "Welcome to the LeaseBuddy API!"}

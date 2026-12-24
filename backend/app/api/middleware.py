@@ -4,8 +4,9 @@ import logging
 import time
 
 from fastapi import Request
-from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response
+from starlette.types import ASGIApp
 
 from app.config import settings
 from app.services.rate_limit import client_ip, limiter
@@ -19,7 +20,7 @@ class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
     Turns away oversized requests by their Content-Length, before the body is
     received. The upload route checks the file itself, but only once it has arrived.
     """
-    async def dispatch(self, request: Request, call_next) -> Response:
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         content_length = request.headers.get("Content-Length", "")
         limit = settings.max_upload_bytes
         if content_length.isdigit() and int(content_length) > limit + MULTIPART_OVERHEAD_BYTES:
@@ -31,7 +32,7 @@ class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
     """Logs every incoming request and how long it took to process."""
-    async def dispatch(self, request: Request, call_next) -> Response:
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         start_time = time.time()
         logger.info("Incoming Request: %s %s", request.method, request.url.path)
         
@@ -48,12 +49,12 @@ class SimpleRateLimitMiddleware(BaseHTTPMiddleware):
     Allows at most `max_requests` requests per `window_seconds` per client IP.
     Only sees HTTP requests; the chat WebSocket applies its own limits.
     """
-    def __init__(self, app, max_requests: int = 60, window_seconds: int = 60):
+    def __init__(self, app: ASGIApp, max_requests: int = 60, window_seconds: int = 60) -> None:
         super().__init__(app)
         self.max_requests = max_requests
         self.window_seconds = window_seconds
 
-    async def dispatch(self, request: Request, call_next) -> Response:
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         if not await limiter.allow(client_ip(request), self.max_requests, self.window_seconds):
             return JSONResponse(
                 status_code=429,
