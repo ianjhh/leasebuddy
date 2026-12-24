@@ -13,7 +13,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 
-<img src="assets/screenshot.jpg" width="760" alt="The chat answers that a 60 pound dog is a problem, because the lease allows 35 pounds on page 7. Asked about a swimming pool, it says that it cannot find this in the lease.">
+<img src="assets/screenshot.jpg" width="760" alt="The chat after a question about paying rent late. Asked 'and if my check bounces?', it answers that a returned payment costs $25, names page 3, and shows the time, model calls and cost of the answer.">
 
 </div>
 
